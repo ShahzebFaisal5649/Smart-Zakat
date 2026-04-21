@@ -3,7 +3,7 @@ import { CheckCircle2, Download, Home, Loader, AlertCircle } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const DonationSuccess = () => {
   const [searchParams] = useSearchParams();

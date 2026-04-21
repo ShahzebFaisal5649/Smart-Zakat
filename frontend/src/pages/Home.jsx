@@ -7,7 +7,7 @@ import {
   MapPin, Building2, BookOpen
 } from 'lucide-react';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Charity image slider — Unsplash CDN (stable, royalty-free)

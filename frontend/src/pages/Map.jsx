@@ -23,7 +23,7 @@ const greenIcon = new L.Icon({
   shadowSize:    [41, 41]
 });
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const Map = () => {
   const [applications, setApplications] = useState([]);

@@ -6,7 +6,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const FieldRow = ({ label, icon, name, value, onChange, placeholder }) => (
   <div className="form-group" style={{ marginBottom:'1.25rem' }}>

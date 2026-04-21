@@ -7,7 +7,7 @@ import {
   MapPin, CreditCard, Plus
 } from 'lucide-react';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const STATUS = {
   approved: { label:'Approved',      color:'#15803d', bg:'#dcfce7', border:'#86efac', icon:<CheckCircle2 size={14}/> },

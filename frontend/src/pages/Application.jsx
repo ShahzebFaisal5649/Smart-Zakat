@@ -65,7 +65,7 @@ const Application = () => {
         uploadData.append(`supportingDocs`, doc.file);
       });
 
-      await axios.post('http://localhost:5000/api/applications', uploadData);
+      await axios.post(`${import.meta.env.VITE_API_URL}/api/applications`, uploadData);
       setSubmitted(true);
     } catch (err) {
       setError('Form submission failed. Please try again.');

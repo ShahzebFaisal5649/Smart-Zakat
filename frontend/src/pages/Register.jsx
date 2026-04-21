@@ -3,7 +3,7 @@ import { User, Mail, Lock, UserPlus, MapPin, Building2, Heart, Eye, EyeOff, Aler
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const ROLES = [
   { value:'donor', label:'Donor', desc:'I want to donate Zakat',      icon:<Heart size={18}/> },

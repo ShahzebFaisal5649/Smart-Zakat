@@ -6,7 +6,7 @@ import {
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const CATEGORIES = ['general', 'technical', 'donation', 'application'];
 const PRIORITIES  = ['low', 'medium', 'high', 'urgent'];

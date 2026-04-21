@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, Loader, RefreshCw, MessageSquare } from 'lucide-react';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const TypingDots = () => (
   <div style={{ display:'flex', gap:5, alignItems:'center', padding:'4px 0' }}>

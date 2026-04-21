@@ -3,7 +3,7 @@ import { Star, MessageSquare, Send, Loader, AlertCircle, CheckCircle2 } from 'lu
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
-const API = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 
 const StarPicker = ({ rating, interactive, onChange }) => (
   <div style={{ display:'flex', gap:3 }}>

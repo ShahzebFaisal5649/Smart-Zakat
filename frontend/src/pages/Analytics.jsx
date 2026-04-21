@@ -10,7 +10,7 @@ import {
   DollarSign, BarChart2, AlertCircle, RefreshCw, Heart
 } from 'lucide-react';
 
-const API    = 'http://localhost:5000';
+const API = import.meta.env.VITE_API_URL;
 const COLORS = ['#D4A827', '#062B1B', '#dc2626', '#7c3aed', '#0284c7', '#16a34a'];
 
 const PIE_STATUS_COLORS = { Pending:'#D4A827', Approved:'#062B1B', Rejected:'#dc2626' };
