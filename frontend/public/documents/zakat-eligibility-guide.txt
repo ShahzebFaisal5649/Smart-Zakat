@@ -1,0 +1,71 @@
+ZAKAT ELIGIBILITY GUIDE
+ZakatFlow - Zakat Management Platform
+
+TABLE OF CONTENTS
+1. Introduction to Zakat
+2. Conditions of Zakat Obligation
+3. Nisab Threshold
+4. Zakat-able Wealth Categories
+5. Zakat Calculation Method
+6. Exemptions and Special Cases
+7. Distribution of Zakat
+8. Documentation and Records
+
+SECTION 1: INTRODUCTION TO ZAKAT
+Zakat is one of the Five Pillars of Islam and is a mandatory charitable contribution for eligible Muslims. It is not a voluntary charity (sadaqah) but an obligatory duty to purify one's wealth and support those in need within the Muslim community.
+
+SECTION 2: CONDITIONS OF ZAKAT OBLIGATION
+To be obligated to pay Zakat, a person must:
+- Be a Muslim
+- Be of sound mind and intellect
+- Have reached the age of puberty
+- Own wealth above the Nisab threshold
+- For a full lunar year (Hawl), with some exceptions
+
+SECTION 3: NISAB THRESHOLD
+The Nisab is the minimum amount of wealth a person must possess to be obligated to pay Zakat. There are two standards:
+- Gold Standard: 7.5 tola (87.48 grams)
+- Silver Standard: 52.5 tola (612.36 grams) [typically used in Pakistan]
+
+SECTION 4: ZAKATABLE WEALTH CATEGORIES
+1. Cash and Bank Balances
+2. Gold and Silver
+3. Business Inventory and Stock
+4. Stocks and Bonds
+5. Agricultural Produce (with special rules)
+6. Livestock (with specific conditions)
+
+SECTION 5: ZAKAT CALCULATION
+Rate: 2.5% of total zakatable wealth after one lunar year
+Formula: Total Zakatable Assets - Total Liabilities = Net Worth
+Zakat Due = Net Worth × 2.5%
+
+SECTION 6: EXEMPTIONS AND SPECIAL CASES
+- Primary residence (not zakatable in most schools)
+- Items for personal use (not zakatable)
+- Debts can be deducted from assets
+- Agricultural zakat has different rates and timing
+
+SECTION 7: DISTRIBUTION OF ZAKAT
+Zakat must be distributed to eight categories:
+1. The poor (Al-Fuqara)
+2. The needy (Al-Masakin)
+3. Those employed to collect zakat
+4. Those whose hearts are to be reconciled
+5. To free slaves and captives
+6. Those in debt
+7. In the way of Allah (Islamic services)
+8. Travelers in need
+
+SECTION 8: DOCUMENTATION AND RECORDS
+It is recommended to:
+- Keep records of all assets and liabilities
+- Document all zakat payments
+- Maintain receipts from recipients
+- For audit and personal records
+
+For more information, visit ZakatFlow.com or contact our support team.
+
+---
+This document is for informational purposes and should not be considered as Islamic legal advice.
+Please consult with qualified Islamic scholars for specific Zakat rulings related to your situation.
