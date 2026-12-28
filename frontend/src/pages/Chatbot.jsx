@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Send, Bot, User, Loader, RefreshCw, MessageSquare } from 'lucide-react';
 import axios from 'axios';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const TypingDots = () => (
   <div style={{ display:'flex', gap:5, alignItems:'center', padding:'4px 0' }}>
@@ -111,7 +111,7 @@ const Chatbot = () => {
             </div>
             <div>
               <h2 style={{ fontSize:'1rem', margin:0, color:'var(--primary)' }}>Zakat AI Assistant</h2>
-              <p style={{ margin:0, fontSize:'.73rem', color:'var(--text-muted)' }}>Powered by Gemini · Islamic Fiqh Expert</p>
+              <p style={{ margin:0, fontSize:'.73rem', color:'var(--text-muted)' }}>AI answers can be wrong. Confirm rulings with a scholar.</p>
             </div>
           </div>
           {messages.length > 0 && (
@@ -134,7 +134,7 @@ const Chatbot = () => {
                 </div>
                 <h3 style={{ color:'var(--primary)', marginBottom:'.5rem' }}>Ask About Zakat</h3>
                 <p style={{ color:'var(--text-muted)', maxWidth:360, margin:'0 auto 1.75rem', fontSize:'.875rem' }}>
-                  Get answers on Zakat calculations, Fiqh rulings, nisab thresholds, and eligible recipients — grounded in Quran & Hadith.
+                  Get answers on Zakat calculations, nisab thresholds and eligible recipients.
                 </p>
                 <div style={{ display:'flex', flexWrap:'wrap', gap:'.5rem', justifyContent:'center', maxWidth:480, margin:'0 auto' }}>
                   {SUGGESTIONS.map(s => (

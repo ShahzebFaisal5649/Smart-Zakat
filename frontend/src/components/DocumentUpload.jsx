@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { Upload, X, CheckCircle, AlertCircle } from 'lucide-react';
 
-const DocumentUpload = ({ onFilesChange, maxFiles = 3, acceptedFormats = '.pdf,.doc,.docx,.jpg,.jpeg,.png', title = "Upload Supporting Documents" }) => {
+const DocumentUpload = ({ onFilesChange, maxFiles = 3, acceptedFormats = '.pdf,.jpg,.jpeg,.png', title = "Upload Supporting Documents" }) => {
   const [files, setFiles] = useState([]);
-  const [fileName, setFileName] = useState('');
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -58,7 +57,7 @@ const DocumentUpload = ({ onFilesChange, maxFiles = 3, acceptedFormats = '.pdf,.
         {title}
       </label>
       <p style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', marginBottom: '1rem' }}>
-        Upload maximum {maxFiles} files (PDF, DOC, JPG, PNG). Max 5MB each.
+        Upload maximum {maxFiles} files (PDF, JPG, PNG). Max 5MB each.
       </p>
 
       {/* Upload Box */}

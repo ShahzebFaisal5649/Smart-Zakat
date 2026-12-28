@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const STEPS = ['Organisation Info', 'Contact Details', 'Program Details'];
 
@@ -48,7 +48,7 @@ const NGORegister = () => {
         </div>
         <h2 style={{ color:'var(--text)', marginBottom:'.6rem' }}>Registration Submitted!</h2>
         <p style={{ color:'var(--text-muted)', lineHeight:1.7, marginBottom:'2rem', fontSize:'.9rem' }}>
-          Your NGO registration has been received. Our admin team will review it and notify you at <strong>{form.email || 'your email'}</strong> within 2 business days.
+          Your NGO registration has been received. Our admin team will review it and notify you at <strong>{form.email || 'your email'}</strong> once reviewed.
         </p>
         <button onClick={reset} className="btn btn-primary">Register Another NGO</button>
       </div>

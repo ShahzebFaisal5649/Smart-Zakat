@@ -1,25 +1,25 @@
 import React, { useState } from 'react';
 import {
-  HelpCircle, FileText, Download, ChevronDown, ChevronUp,
-  BookOpen, Shield, Users, Clipboard, Search
+  HelpCircle, Download, ChevronDown, ChevronUp,
+  BookOpen, Search
 } from 'lucide-react';
 
 const FAQS = [
   {
     q: 'How is Zakat calculated on the platform?',
-    a: "We use live gold and silver market prices to determine the Nisab threshold. You enter your total zakatable assets (cash, gold, silver, business inventory) minus liabilities. If your net worth exceeds the Nisab, 2.5% is your Zakat due. The calculation updates in real-time as you type.",
+    a: "We use current gold and silver prices when a price service is configured (estimates otherwise) to determine the Nisab threshold. You enter your total zakatable assets (cash, gold, silver, business inventory) minus liabilities. If your net worth exceeds the Nisab, 2.5% is your Zakat due. The calculation updates in real-time as you type.",
   },
   {
     q: 'What is the Nisab threshold and how is it set?',
-    a: 'Nisab is the minimum wealth a Muslim must possess before Zakat becomes obligatory. It equals the value of 612.36 grams of silver (approx.) or 87.48 grams of gold. Our system fetches live metal prices daily and automatically applies the silver standard, which is more commonly used in Pakistan.',
+    a: 'Nisab is the minimum wealth a Muslim must possess before Zakat becomes obligatory. It equals the value of 612.36 grams of silver (approx.) or 87.48 grams of gold. The calculator defaults to the silver standard, which is more commonly used in Pakistan.',
   },
   {
     q: 'Is my personal and financial data secure?',
-    a: 'Yes. All communications are encrypted over HTTPS/TLS. Passwords are hashed using bcrypt. Payment processing is handled entirely by Stripe — we never store card numbers. Your financial data is only used for Zakat calculation and is never shared with third parties.',
+    a: "Passwords are stored as bcrypt hashes, identity documents are visible only to you and the admin, and card details are handled by Stripe, so they are never stored here. This is a student project: use it with care.",
   },
   {
     q: 'How can I track my donation after payment?',
-    a: "After a successful Stripe payment, you're redirected to a receipt page showing donation amount, cause, transaction ID, and timestamp. You can also view all past donations on your account dashboard. A PDF receipt is downloadable directly from the success page.",
+    a: "Log in before you donate, then open My Donations. Each donation shows when it was received, allocated and distributed, and has a PDF receipt.",
   },
   {
     q: 'What documents are required to apply for Zakat aid?',
@@ -27,76 +27,31 @@ const FAQS = [
   },
   {
     q: 'How long does application verification take?',
-    a: 'Standard applications are reviewed within 3–5 business days. Complex cases (e.g. requiring field verification) may take up to 10 days. You receive email updates at each stage: Received, Under Review, Approved/Rejected. Login to your dashboard to track status in real-time.',
+    a: "The admin reviews applications manually, so there is no fixed time. My Applications shows whether yours is pending, approved or rejected.",
   },
   {
     q: 'How do I register as an NGO partner?',
-    a: 'Create an account with the "NGO" role. After login, fill in the NGO registration form with your organisation name, registration number, address, and mission description. Our admin team reviews submissions within 2 business days and activates approved NGOs on the platform.',
+    a: 'Create an account with the "NGO" role. After login, fill in the NGO registration form with your organisation name, registration number, address, and mission description. The admin reviews each submission and approves or rejects it.',
   },
   {
     q: 'Which Zakat categories (asnaf) does the platform support?',
-    a: 'We currently cover four of the eight Quranic asnaf: Al-Fuqara (the poor), Al-Masakin (the needy), Al-Gharimin (those in debt), and Fi Sabilillah (in the way of Allah — education & healthcare). All distributions are reviewed by our Shari\'ah compliance board.',
+    a: 'We currently cover four of the eight Quranic asnaf: Al-Fuqara (the poor), Al-Masakin (the needy), Al-Gharimin (those in debt), and Fi Sabilillah (in the way of Allah — education & healthcare).',
   },
 ];
 
 const DOCS = [
   {
     title: 'Zakat Eligibility Guide',
-    desc: 'Complete guide on nisab thresholds, asset categories, and Shari\'ah-compliant calculation methodology.',
+    desc: 'Nisab thresholds, zakatable assets, the calculation method and who can receive Zakat.',
     category: 'Guidelines',
-    pages: '12 pages',
+    pages: '2 pages',
     icon: <BookOpen size={22}/>,
-    color: 'var(--primary)',
+    color: '#062B1B',
     filename: 'zakat-eligibility-guide.pdf',
-  },
-  {
-    title: 'Application Form — Education',
-    desc: 'Printable form for Knowledge Endowment program. Attach with CNIC copy and school enrolment proof.',
-    category: 'Forms',
-    pages: '4 pages',
-    icon: <Clipboard size={22}/>,
-    color: '#1d4ed8',
-    filename: 'application-form-education.pdf',
-  },
-  {
-    title: 'Donation Tax Receipt Info',
-    desc: 'Tax documentation guidance for Zakat donations. Includes FBR-compliant receipt format explanation.',
-    category: 'Finance',
-    pages: '3 pages',
-    icon: <FileText size={22}/>,
-    color: '#7c3aed',
-    filename: 'donation-tax-receipt.pdf',
-  },
-  {
-    title: 'NGO Partnership Guidelines',
-    desc: 'Registration requirements, onboarding checklist, and compliance standards for NGO partner organisations.',
-    category: 'NGO',
-    pages: '8 pages',
-    icon: <Users size={22}/>,
-    color: '#b45309',
-    filename: 'ngo-guidelines.pdf',
-  },
-  {
-    title: "Donor's Rights Charter",
-    desc: 'Your rights as a donor: transparency obligations, refund policy, and Shari\'ah audit access rights.',
-    category: 'Guidelines',
-    pages: '5 pages',
-    icon: <Shield size={22}/>,
-    color: '#0f766e',
-    filename: 'donor-rights-charter.pdf',
-  },
-  {
-    title: 'Application Form — Medical',
-    desc: 'Health Compassion program form. Attach medical prescriptions, hospital invoices, and CNIC.',
-    category: 'Forms',
-    pages: '4 pages',
-    icon: <Clipboard size={22}/>,
-    color: '#b91c1c',
-    filename: 'application-form-medical.pdf',
   },
 ];
 
-const CATEGORIES = ['All', 'Guidelines', 'Forms', 'Finance', 'NGO'];
+const CATEGORIES = ['All', 'Guidelines'];
 
 const InfoDesk = () => {
   const [openFaq,   setOpenFaq]   = useState(null);
@@ -122,7 +77,7 @@ const InfoDesk = () => {
           </div>
           <h1 style={{ color:'#fff', marginBottom:'1rem', fontSize:'clamp(1.75rem,4vw,2.5rem)' }}>Information Desk</h1>
           <p style={{ color:'rgba(255,255,255,.7)', fontSize:'1rem', lineHeight:1.8, marginBottom:'1.75rem' }}>
-            Guides, forms, and answers for every stage of your Zakat journey.
+            A guide and answers for every stage of your Zakat journey.
           </p>
           {/* Search */}
           <div style={{ position:'relative', maxWidth:520, margin:'0 auto' }}>
@@ -241,7 +196,7 @@ const InfoDesk = () => {
                   </button>
                   {isOpen && (
                     <div style={{ padding:'0 1.25rem 1.25rem', borderTop:'1px solid var(--border)' }}>
-                      <p style={{ fontSize:'.875rem', color:'var(--text-secondary)', lineHeight:1.8, marginTop:'1rem', margin:0, marginTop:'1rem' }}>{faq.a}</p>
+                      <p style={{ fontSize:'.875rem', color:'var(--text-secondary)', lineHeight:1.8, margin:0, marginTop:'1rem' }}>{faq.a}</p>
                     </div>
                   )}
                 </div>
@@ -255,7 +210,7 @@ const InfoDesk = () => {
       <section style={{ background:'var(--primary)', padding:'3rem 0', textAlign:'center' }}>
         <div className="container" style={{ maxWidth:520 }}>
           <h3 style={{ color:'#fff', marginBottom:'.6rem' }}>Still have questions?</h3>
-          <p style={{ color:'rgba(255,255,255,.65)', marginBottom:'1.5rem', fontSize:'.9rem' }}>Our support team responds within one business day.</p>
+          <p style={{ color:'rgba(255,255,255,.65)', marginBottom:'1.5rem', fontSize:'.9rem' }}>Send a support ticket and follow the reply on the Support page.</p>
           <a href="/support" className="btn btn-gold btn-lg" style={{ textDecoration:'none' }}>Contact Support</a>
         </div>
       </section>

@@ -6,8 +6,9 @@ import {
   MessageSquare, Upload, Trash2, Star, Check, X
 } from 'lucide-react';
 import axios from 'axios';
+import { API, authConfig, formatDate, openPrivateFile } from '../lib/api';
+import { nextStage } from '../lib/stages';
 
-const API = import.meta.env.VITE_API_URL;
 
 const StatusBadge = ({ status }) => {
   const colors = {
@@ -48,24 +49,19 @@ const AdminDashboard = () => {
   const [uploadLoading,    setUploadLoading]    = useState(false);
   const fileInputRef = useRef(null);
 
-  const getAuthConfig = () => {
-    const user = JSON.parse(localStorage.getItem('user'));
-    return { headers: { Authorization: `Bearer ${user?.token}` } };
-  };
-
-  useEffect(() => { fetchData(); }, []);
+  const getAuthConfig = authConfig;
 
   const fetchData = async () => {
-    setLoading(true);
     try {
       const cfg = getAuthConfig();
-      const [appsRes, donRes, ngoRes, mediaRes, ticketsRes, testimonialsRes] = await Promise.all([
+      const [appsRes, donRes, ngoRes, mediaRes, ticketsRes, testimonialsRes, statsRes] = await Promise.all([
         axios.get(`${API}/api/applications`, cfg),
         axios.get(`${API}/api/donations`,    cfg),
         axios.get(`${API}/api/ngos`,         cfg),
         axios.get(`${API}/api/media`),
         axios.get(`${API}/api/tickets`,      cfg),
-        axios.get(`${API}/api/testimonials/admin`, cfg)
+        axios.get(`${API}/api/testimonials/admin`, cfg),
+        axios.get(`${API}/api/stats`, cfg)
       ]);
 
       // Handle paginated responses
@@ -79,10 +75,9 @@ const AdminDashboard = () => {
       setTickets(ticketsRes.data);
       setTestimonials(testimonialsRes.data);
 
-      const total      = dons.reduce((s, d) => s + (d.amount || 0), 0);
-      const pending    = apps.filter(a => a.status === 'pending').length;
-      const openTkts   = ticketsRes.data.filter(t => t.status === 'open' || t.status === 'in-progress').length;
-      setStats({ totalZakat: total, pendingApps: pending, openTickets: openTkts });
+      const { totalAmount, applicationStatus, openTickets } = statsRes.data;
+      const pending = applicationStatus.find(s => s.name === 'pending')?.count || 0;
+      setStats({ totalZakat: totalAmount, pendingApps: pending, openTickets });
     } catch (err) {
       console.error('Admin fetch error:', err);
       if (err.response?.status === 401 || err.response?.status === 403) {
@@ -93,6 +88,23 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    fetchData();
+    // Initial load only; actions call fetchData again themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Donation actions ──
+  const advanceDonation = async (don) => {
+    const next = nextStage(don.timeline);
+    const note = window.prompt(`Mark as ${next.label.toLowerCase()}. Add a note for the donor (optional):`);
+    if (note === null) return;
+    try {
+      await axios.post(`${API}/api/donations/${don._id}/timeline`, { stage: next.key, note }, getAuthConfig());
+      fetchData();
+    } catch (err) { alert(err.response?.data?.message || 'Failed to update the donation.'); }
   };
 
   // ── Application actions ──────────────────────────────────────────────────
@@ -136,12 +148,7 @@ const AdminDashboard = () => {
       formData.append('title', mediaUploadData.title);
       formData.append('description', mediaUploadData.description);
 
-      const cfg = {
-        headers: {
-          Authorization: `Bearer ${JSON.parse(localStorage.getItem('user'))?.token}`,
-          'Content-Type': 'multipart/form-data'
-        }
-      };
+      const cfg = authConfig();
       await axios.post(`${API}/api/media`, formData, cfg);
       setShowUploadForm(false);
       setMediaUploadData({ title: '', description: '' });
@@ -295,12 +302,14 @@ const AdminDashboard = () => {
                       <td style={{ padding: '1rem' }}>{app.scheme}</td>
                       <td style={{ padding: '1rem' }}>{app.district}</td>
                       <td style={{ padding: '1rem' }}>
-                        {app.cnicProof ? (
-                          <a href={`${API}${app.cnicProof}`} target="_blank" rel="noopener noreferrer"
-                            style={{ color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.85rem' }}>
-                            View <ExternalLink size={13}/>
-                          </a>
-                        ) : <span style={{ color: '#ccc', fontSize: '0.8rem' }}>None</span>}
+                        {[app.cnicProof, ...(app.supportingDocs || [])].filter(Boolean).map((doc, i) => (
+                          <button key={doc} type="button" className="btn btn-ghost btn-sm"
+                            onClick={() => openPrivateFile(`/api/applications/${app._id}/documents/${doc.split('/').pop()}`)
+                              .catch(() => alert('Document not found.'))}>
+                            {app.cnicProof && i === 0 ? 'CNIC' : `Document ${app.cnicProof ? i : i + 1}`} <ExternalLink size={13}/>
+                          </button>
+                        ))}
+                        {!app.cnicProof && !app.supportingDocs?.length && <span style={{ color: '#9ca3af', fontSize: '0.8rem' }}>None</span>}
                       </td>
                       <td style={{ padding: '1rem' }}><StatusBadge status={app.status}/></td>
                       <td style={{ padding: '1rem' }}>
@@ -328,7 +337,7 @@ const AdminDashboard = () => {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead style={{ backgroundColor: 'var(--bg-tertiary)' }}>
                   <tr>
-                    {['Transaction ID', 'Donor', 'Cause', 'Income Source', 'Amount (PKR)', 'Date'].map(h => (
+                    {['Reference', 'Donor', 'Cause', 'Amount (PKR)', 'Date', 'Stage'].map(h => (
                       <th key={h} style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>{h}</th>
                     ))}
                   </tr>
@@ -338,18 +347,25 @@ const AdminDashboard = () => {
                     <tr><td colSpan={6} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>No donations yet.</td></tr>
                   ) : donations.map(don => (
                     <tr key={don._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '1rem', fontFamily: 'monospace', fontSize: '0.8rem' }}>{don.transactionId}</td>
+                      <td style={{ padding: '1rem', fontFamily: 'monospace', fontSize: '0.8rem' }} title={don.transactionId}>{String(don.transactionId || don._id).slice(0, 13)}</td>
                       <td style={{ padding: '1rem' }}>
                         {don.isAnonymous
                           ? <span style={{ color:'var(--text-muted)', fontStyle:'italic' }}>Anonymous</span>
                           : (don.displayName || don.donor?.name || don.donorName || 'Anonymous')}
                       </td>
                       <td style={{ padding: '1rem' }}>{don.cause}</td>
-                      <td style={{ padding: '1rem' }}>{don.sourceOfIncome || '—'}</td>
                       <td style={{ padding: '1rem', fontWeight: 700, color: 'var(--primary)' }}>
                         {Number(don.amount).toLocaleString()}
                       </td>
-                      <td style={{ padding: '1rem' }}>{new Date(don.createdAt).toLocaleDateString()}</td>
+                      <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>{formatDate(don.createdAt)}</td>
+                      <td style={{ padding: '1rem', whiteSpace: 'nowrap' }}>
+                        <span className="badge badge-primary">{don.timeline?.at(-1)?.stage || 'received'}</span>
+                        {nextStage(don.timeline) && (
+                          <button type="button" className="btn btn-outline btn-sm" style={{ marginLeft: '.5rem' }} onClick={() => advanceDonation(don)}>
+                            Mark {nextStage(don.timeline).label.toLowerCase()}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

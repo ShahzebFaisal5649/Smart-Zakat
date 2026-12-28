@@ -1,159 +1,74 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Download, Home, Loader, AlertCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Clock, Download, Home, AlertCircle } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
+import { API, downloadPdf, formatDate, formatPKR, getUser } from '../lib/api';
 
-const API = import.meta.env.VITE_API_URL;
+const MAX_TRIES = 5;
 
 const DonationSuccess = () => {
-  const [searchParams] = useSearchParams();
-  const sessionId      = searchParams.get('session_id');
+  const sessionId = useSearchParams()[0].get('session_id');
   const [donation, setDonation] = useState(null);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState('');
+  const [error, setError] = useState(sessionId ? '' : 'No payment reference was found in this link.');
 
+  // The Stripe webhook can arrive after the redirect, so poll briefly until it is recorded.
   useEffect(() => {
-    if (!sessionId) {
-      setError('No session ID found. If you just made a payment, please check your email for the receipt.');
-      setLoading(false);
-      return;
-    }
-
-    const fetchDonation = async () => {
-      try {
-        const res = await axios.get(`${API}/api/donations/by-session/${sessionId}`);
-        setDonation(res.data);
-      } catch (err) {
-        console.error('Fetch donation error:', err);
-        // Show success page anyway — payment was confirmed by Stripe redirect
-        setDonation({ amount: null, cause: null, transactionId: sessionId });
-        setError('Could not load full donation details. Your payment was received.');
-      } finally {
-        setLoading(false);
-      }
+    if (!sessionId) return undefined;
+    let timer;
+    let tries = 0;
+    let cancelled = false;
+    const load = () => {
+      tries += 1;
+      axios.get(`${API}/api/donations/by-session/${encodeURIComponent(sessionId)}`)
+        .then(({ data }) => {
+          if (cancelled) return;
+          setDonation(data);
+          if (!data.recorded && tries < MAX_TRIES) timer = setTimeout(load, 2000);
+        })
+        .catch(() => !cancelled && setError('We could not find this payment.'));
     };
-
-    // Small delay to allow webhook to process
-    const timer = setTimeout(fetchDonation, 1500);
-    return () => clearTimeout(timer);
+    load();
+    return () => { cancelled = true; clearTimeout(timer); };
   }, [sessionId]);
 
-  const generateReceipt = () => {
-    const lines = [
-      '═══════════════════════════════════════════',
-      '          ZAKATFLOW DONATION RECEIPT         ',
-      '═══════════════════════════════════════════',
-      '',
-      `Amount:         PKR ${donation?.amount ? Number(donation.amount).toLocaleString() : 'N/A'}`,
-      `Cause:          ${donation?.cause || 'N/A'}`,
-      `Transaction ID: ${sessionId || 'N/A'}`,
-      `Date:           ${new Date().toLocaleDateString('en-PK', { dateStyle: 'long' })}`,
-      '',
-      '───────────────────────────────────────────',
-      'JazakAllah Khair for your generous donation.',
-      'May Allah (SWT) accept your Zakat.',
-      '',
-      'ZakatFlow – Smart Zakat Management System',
-      '═══════════════════════════════════════════',
-    ];
+  const receipt = () =>
+    downloadPdf(`/api/donations/by-session/${encodeURIComponent(sessionId)}/receipt`, 'smart-zakat-receipt.pdf')
+      .catch(() => setError('Could not download the receipt yet.'));
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
-    const url  = URL.createObjectURL(blob);
-    const a    = document.createElement('a');
-    a.href     = url;
-    a.download = `ZakatFlow-Receipt-${sessionId?.slice(-8) || Date.now()}.txt`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
-  if (loading) {
-    return (
-      <div className="animate-fade">
-        <section className="section" style={{ backgroundColor: 'var(--bg-secondary)', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ textAlign: 'center' }}>
-            <Loader size={48} color="var(--primary)" style={{ animation: 'spin 1s linear infinite' }} />
-            <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>Confirming your donation...</p>
-          </div>
-        </section>
-      </div>
-    );
-  }
+  const paid = donation?.status === 'paid';
 
   return (
-    <div className="animate-fade">
-      <section className="section" style={{ backgroundColor: 'var(--bg-secondary)', minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div className="container" style={{ maxWidth: '600px', textAlign: 'center' }}>
-
-          <CheckCircle2 size={80} color="var(--success)" style={{ marginBottom: '1.5rem' }} />
-
-          <h1 style={{ color: 'var(--primary)', fontSize: '2.5rem', marginBottom: '1rem' }}>
-            Payment Successful!
-          </h1>
-
-          <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
-            JazakAllah Khair! Your donation has been processed successfully.
-            A confirmation email has been sent to your registered email address.
-          </p>
-
-          {error && (
-            <div style={{ backgroundColor: '#fef3c7', color: '#92400e', padding: '0.75rem 1rem', borderRadius: '8px', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', textAlign: 'left', fontSize: '0.9rem' }}>
-              <AlertCircle size={18} style={{ flexShrink: 0 }} />
-              {error}
-            </div>
+    <section className="section">
+      <div className="container text-center" style={{ maxWidth: 560 }}>
+        {donation && (
+          <>
+            {paid
+              ? <CheckCircle2 size={72} color="var(--success)" />
+              : <Clock size={72} color="var(--warning)" />}
+            <h1 style={{ margin: '1rem 0 .5rem' }}>{paid ? 'JazakAllah Khair' : 'Payment pending'}</h1>
+            <p>{paid ? 'Your donation has been received.' : 'Your payment has not been confirmed yet.'}</p>
+            {sessionId.startsWith('DEMO-') && (
+              <p className="badge badge-warning" style={{ marginTop: '.75rem' }}>Demo mode: no money was charged</p>
+            )}
+            <dl className="card summary-list">
+              <div><dt>Amount</dt><dd>{formatPKR(donation.amount)}</dd></div>
+              <div><dt>Cause</dt><dd>{donation.cause}</dd></div>
+              <div><dt>Date</dt><dd>{formatDate(donation.createdAt)}</dd></div>
+              <div><dt>Reference</dt><dd className="mono">{donation.transactionId}</dd></div>
+            </dl>
+          </>
+        )}
+        {!donation && !error && <p className="text-muted">Confirming your donation...</p>}
+        {error && <div className="alert alert-warning"><AlertCircle size={16} /> {error}</div>}
+        <div className="button-row">
+          {donation?.recorded && (
+            <button type="button" className="btn btn-primary" onClick={receipt}><Download size={16} /> PDF receipt</button>
           )}
-
-          <div className="card" style={{ padding: '2rem', marginBottom: '2rem', textAlign: 'left' }}>
-            <h3 style={{ marginBottom: '1.2rem', color: 'var(--primary)' }}>Donation Summary</h3>
-            <div style={{ display: 'grid', gap: '0.7rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.6rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Amount</span>
-                <strong style={{ color: 'var(--primary)', fontSize: '1.1rem' }}>
-                  {donation?.amount ? `PKR ${Number(donation.amount).toLocaleString()}` : '—'}
-                </strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.6rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Cause</span>
-                <strong>{donation?.cause || '—'}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.6rem' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Transaction ID</span>
-                <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: '#555', wordBreak: 'break-all', maxWidth: '250px', textAlign: 'right' }}>
-                  {sessionId}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Date</span>
-                <strong>{new Date().toLocaleDateString('en-PK', { dateStyle: 'medium' })}</strong>
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button
-              onClick={generateReceipt}
-              className="btn btn-primary"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-            >
-              <Download size={18} /> Download Receipt
-            </button>
-            <Link
-              to="/donation"
-              className="btn"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--border-light)' }}
-            >
-              Donate Again
-            </Link>
-            <Link
-              to="/"
-              className="btn"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid var(--border-light)' }}
-            >
-              <Home size={18} /> Back to Home
-            </Link>
-          </div>
+          {getUser() && <Link to="/my-donations" className="btn btn-outline">Track my donations</Link>}
+          <Link to="/" className="btn btn-secondary"><Home size={16} /> Home</Link>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 };
 

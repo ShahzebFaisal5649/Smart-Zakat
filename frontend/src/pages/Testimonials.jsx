@@ -3,7 +3,7 @@ import { Star, MessageSquare, Send, Loader, AlertCircle, CheckCircle2 } from 'lu
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const StarPicker = ({ rating, interactive, onChange }) => (
   <div style={{ display:'flex', gap:3 }}>
@@ -69,7 +69,7 @@ const Testimonials = () => {
           </div>
           <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Donor Stories</h1>
           <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Hear from donors who fulfilled their Zakat obligation through Smart Zakat.
+            Feedback shared by users and approved by the admin.
           </p>
         </div>
       </section>
@@ -93,7 +93,7 @@ const Testimonials = () => {
       {/* Content */}
       <section className="section" style={{ background:'var(--bg)' }}>
         <div className="container" style={{ maxWidth:1060 }}>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 380px', gap:'2rem', alignItems:'start' }}>
+          <div className="split-layout">
 
             {/* Testimonials list */}
             <div>

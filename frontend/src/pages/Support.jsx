@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MessageSquare, Send, CheckCircle2, AlertCircle,
-  HelpCircle, Clock, Headphones, Mail
+  HelpCircle, Clock, Headphones
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
+import { authConfig, getUser } from '../lib/api';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const CATEGORIES = ['general', 'technical', 'donation', 'application'];
 const PRIORITIES  = ['low', 'medium', 'high', 'urgent'];
@@ -19,9 +20,8 @@ const PRIORITY_COLORS = {
 };
 
 const INFO_TILES = [
-  { icon:<Clock size={20}/>,      title:'Response Time',  desc:'Within 24–48 hours on business days' },
-  { icon:<Headphones size={20}/>, title:'Support Hours',  desc:'Mon–Fri, 9am–6pm PKT' },
-  { icon:<Mail size={20}/>,       title:'Direct Email',   desc:'support@smartzakat.pk' },
+  { icon:<Clock size={20}/>,      title:'Track replies',  desc:'Admin responses appear below your tickets' },
+  { icon:<Headphones size={20}/>, title:'Login required', desc:'So replies reach the right person' },
 ];
 
 const Support = () => {
@@ -31,6 +31,12 @@ const Support = () => {
   const [error,   setError]   = useState('');
 
   const set = (k, v) => setForm(p => ({ ...p, [k]:v }));
+  const [tickets, setTickets] = useState([]);
+
+  useEffect(() => {
+    if (!getUser() || success) return;
+    axios.get(`${API}/api/tickets/my`, authConfig()).then(r => setTickets(r.data)).catch(() => {});
+  }, [success]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,7 +61,7 @@ const Support = () => {
         </div>
         <h2 style={{ color:'var(--text)', marginBottom:'.6rem' }}>Ticket Submitted!</h2>
         <p style={{ color:'var(--text-muted)', lineHeight:1.7, marginBottom:'2rem', fontSize:'.9rem' }}>
-          Your support ticket has been received. Our team will respond within 24–48 hours.
+          Your support ticket has been received. You can follow the replies on this page.
         </p>
         <div style={{ display:'flex', gap:'1rem', justifyContent:'center', flexWrap:'wrap' }}>
           <button onClick={() => setSuccess(false)} className="btn btn-primary">New Ticket</button>
@@ -76,7 +82,7 @@ const Support = () => {
           </div>
           <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Support Centre</h1>
           <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Submit a ticket and our team will get back to you promptly.
+            Submit a ticket and follow the admin&apos;s replies here.
           </p>
         </div>
       </section>
@@ -166,10 +172,26 @@ const Support = () => {
             </form>
           </div>
 
+          {tickets.length > 0 && (
+            <div className="stack" style={{ marginTop:'1.5rem' }}>
+              <h3 style={{ fontSize:'1rem' }}>My tickets</h3>
+              {tickets.map(t => (
+                <article key={t._id} className="card">
+                  <header className="donation-head">
+                    <strong>{t.subject}</strong>
+                    <span className="badge badge-primary">{t.status}</span>
+                  </header>
+                  <p>{t.description}</p>
+                  {t.responses?.map(r => <blockquote key={r._id} className="reply">{r.message}</blockquote>)}
+                </article>
+              ))}
+            </div>
+          )}
+
           {/* Also check FAQ */}
           <div style={{ marginTop:'1.25rem', textAlign:'center', fontSize:'.82rem', color:'var(--text-muted)' }}>
             <HelpCircle size={14} style={{ verticalAlign:'middle', marginRight:'.3rem' }}/>
-            Check the <Link to="/infoDesk" style={{ color:'var(--primary)', fontWeight:600 }}>Information Desk</Link> — your question may already be answered.
+            Check the <Link to="/info-desk" style={{ color:'var(--primary)', fontWeight:600 }}>Information Desk</Link> — your question may already be answered.
           </div>
         </div>
       </section>

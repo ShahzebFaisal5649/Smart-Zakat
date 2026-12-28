@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
   Heart, CreditCard, Calculator, ArrowRight, CheckCircle2,
-  AlertCircle, Shield, Eye, BarChart2, Banknote, UserX
+  AlertCircle, Shield, Eye, BarChart2, UserX
 } from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { authConfig, getUser } from '../lib/api';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const CAUSES = [
   'General Pool (Smart Zakat)',
@@ -21,10 +22,10 @@ const CAUSES = [
 const QUICK_AMOUNTS = [5000, 10000, 25000, 50000];
 
 const WHY = [
-  { icon:<Shield size={18}/>,   text:"Shari'ah-audited distribution" },
-  { icon:<Eye size={18}/>,      text:'Full transaction transparency' },
-  { icon:<BarChart2 size={18}/>,text:'Real-time impact reporting' },
-  { icon:<Banknote size={18}/>, text:'0% platform fees — 100% reaches recipients' },
+  { icon:<Shield size={18}/>,   text:'Card details are handled by Stripe' },
+  { icon:<Eye size={18}/>,      text:'A timeline for every donation' },
+  { icon:<BarChart2 size={18}/>,text:'PDF receipt you can download' },
+  { icon:<UserX size={18}/>,    text:'Option to give anonymously' },
 ];
 
 const Donation = () => {
@@ -32,20 +33,19 @@ const Donation = () => {
   const navigate  = useNavigate();
 
   const [step,        setStep]        = useState(1);
-  const [amount,      setAmount]      = useState('');
+  const [amount,      setAmount]      = useState(() => String(location.state?.calculatedAmount || ''));
   const [cause,       setCause]       = useState(CAUSES[0]);
   const [source,      setSource]      = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [loading,     setLoading]     = useState(false);
   const [error,       setError]       = useState('');
 
-  const user = (() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } })();
+  const [mode, setMode] = useState(null);
+  const user = getUser();
 
   useEffect(() => {
-    if (location.state?.calculatedAmount) {
-      setAmount(String(location.state.calculatedAmount));
-    }
-  }, [location.state]);
+    axios.get(`${API}/api/donations/config`).then(r => setMode(r.data.mode)).catch(() => {});
+  }, []);
 
   const handleCheckout = async () => {
     if (!amount || Number(amount) < 100) { setError('Minimum donation is PKR 100.'); return; }
@@ -55,9 +55,8 @@ const Donation = () => {
         amount:      Number(amount),
         cause,
         sourceOfIncome: source,
-        donorId:     user?._id   || null,
         isAnonymous,
-      });
+      }, user ? authConfig() : undefined);
       window.location.href = res.data.url;
     } catch (err) {
       setError(err.response?.data?.message || 'Payment initiation failed. Please try again.');
@@ -75,7 +74,7 @@ const Donation = () => {
           </div>
           <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Fulfil Your Zakat Obligation</h1>
           <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Transparent, Stripe-secured, and fully Shari&apos;ah-compliant donation processing.
+            Choose a cause and an amount. Log in first if you want to track the donation.
           </p>
         </div>
       </section>
@@ -83,7 +82,7 @@ const Donation = () => {
       {/* Body */}
       <section className="section" style={{ background:'var(--bg)' }}>
         <div className="container" style={{ maxWidth:960 }}>
-          <div style={{ display:'grid', gridTemplateColumns:'1fr 320px', gap:'1.75rem', alignItems:'start' }}>
+          <div className="split-layout">
 
             {/* ---- Form card ---- */}
             <div className="card" style={{ padding:'2rem' }}>
@@ -106,6 +105,10 @@ const Donation = () => {
                   );
                 })}
               </div>
+
+              {mode === 'demo' && <div className="alert alert-warning"><AlertCircle size={16}/> Demo mode: no card is charged and no money moves.</div>}
+              {mode === 'disabled' && <div className="alert alert-warning"><AlertCircle size={16}/> Online payments are not configured on this server.</div>}
+              {!user && <div className="alert alert-info"><AlertCircle size={16}/> <span>You are donating as a guest. <Link to="/login">Log in</Link> to keep it in your donation history.</span></div>}
 
               {/* Step 1 */}
               {step === 1 && (
@@ -162,7 +165,7 @@ const Donation = () => {
                       type="text" value={source} onChange={e => setSource(e.target.value)}
                       placeholder="e.g. Salary, Business, Savings"
                     />
-                    <p style={{ fontSize:'.75rem', color:'var(--text-muted)', marginTop:'.35rem' }}>Required for Shari&apos;ah compliance records.</p>
+                    <p style={{ fontSize:'.75rem', color:'var(--text-muted)', marginTop:'.35rem' }}>Optional, for your own records.</p>
                   </div>
 
                   {/* Anonymous toggle */}
@@ -195,7 +198,7 @@ const Donation = () => {
                     <CreditCard size={18} color="var(--primary)"/>
                     <div>
                       <p style={{ margin:0, fontSize:'.82rem', fontWeight:700, color:'var(--primary)' }}>Stripe Secure Checkout</p>
-                      <p style={{ margin:0, fontSize:'.75rem', color:'var(--text-muted)' }}>Card, Apple Pay, Google Pay accepted</p>
+                      <p style={{ margin:0, fontSize:'.75rem', color:'var(--text-muted)' }}>Debit and credit cards</p>
                     </div>
                   </div>
 
@@ -205,8 +208,8 @@ const Donation = () => {
                     </div>
                   )}
 
-                  <button onClick={handleCheckout} disabled={loading} className="btn btn-gold btn-block btn-lg">
-                    {loading ? 'Redirecting to Stripe…' : <><Heart size={16}/> Complete Donation</>}
+                  <button onClick={handleCheckout} disabled={loading || mode === 'disabled'} className="btn btn-gold btn-block btn-lg">
+                    {loading ? 'Please wait…' : <><Heart size={16}/> Complete Donation</>}
                   </button>
                   <button onClick={() => setStep(1)} style={{ width:'100%', marginTop:'.75rem', background:'none', border:'none', cursor:'pointer', color:'var(--text-muted)', fontSize:'.875rem' }}>
                     ← Go Back
@@ -225,7 +228,7 @@ const Donation = () => {
                   <h4 style={{ margin:0, fontSize:'.9rem' }}>Not sure how much?</h4>
                 </div>
                 <p style={{ color:'var(--text-muted)', fontSize:'.82rem', lineHeight:1.6, marginBottom:'1rem' }}>
-                  Use our Zakat calculator to find your exact obligation based on live Nisab rates.
+                  Use our Zakat calculator to find your exact obligation against the nisab threshold.
                 </p>
                 <button onClick={() => navigate('/calculator')} className="btn btn-primary" style={{ width:'100%', justifyContent:'center' }}>
                   Open Calculator

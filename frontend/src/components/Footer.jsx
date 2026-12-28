@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Heart } from 'lucide-react';
+import { MapPin, Heart } from 'lucide-react';
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -24,11 +24,8 @@ const Footer = () => {
                 <span style={{ fontSize:'.65rem', color:'rgba(255,255,255,.45)', textTransform:'uppercase', letterSpacing:'1.5px' }}>Management System</span>
               </div>
             </div>
-            <p>Empowering the Muslim Ummah through transparent, AI-driven Zakat management — ensuring your obligation reaches those who truly need it.</p>
+            <p>A Final Year Project for calculating Zakat, donating to causes and following each donation until it is distributed.</p>
             <div style={{ display:'flex', flexDirection:'column', gap:'.5rem', marginTop:'1.25rem' }}>
-              <span style={{ display:'flex', alignItems:'center', gap:'.5rem', fontSize:'.82rem', color:'rgba(255,255,255,.5)' }}>
-                <Mail size={13}/> muhammadzarghamkhan313@gmail.com
-              </span>
               <span style={{ display:'flex', alignItems:'center', gap:'.5rem', fontSize:'.82rem', color:'rgba(255,255,255,.5)' }}>
                 <MapPin size={13}/> Lahore, Punjab, Pakistan
               </span>
@@ -58,6 +55,7 @@ const Footer = () => {
               {[
                 { label:'Zakat Calculator', path:'/calculator' },
                 { label:'Make Donation',    path:'/donation' },
+                { label:'My Donations',     path:'/my-donations' },
                 { label:'Apply for Aid',    path:'/application' },
                 { label:'AI Assistant',     path:'/chatbot' },
                 { label:'NGO Portal',       path:'/ngo-register' },

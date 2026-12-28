@@ -6,8 +6,11 @@ import {
   Globe, Star, CheckCircle2, Users, TrendingUp, MessageSquare,
   MapPin, Building2, BookOpen
 } from 'lucide-react';
+import { formatPKR } from '../lib/api';
+import { calculateZakat } from '../lib/zakat';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
+
 
 /* ─────────────────────────────────────────────────────────────────────────────
    Charity image slider — Unsplash CDN (stable, royalty-free)
@@ -91,68 +94,31 @@ const ImageSlider = () => {
   );
 };
 
-/* ── Animated counter hook ── */
-function useCounter(end, duration = 1500, start = false) {
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    if (!start) return;
-    let startTs = null;
-    const step = (ts) => {
-      if (!startTs) startTs = ts;
-      const progress = Math.min((ts - startTs) / duration, 1);
-      setVal(Math.floor(progress * end));
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, [end, duration, start]);
-  return val;
-}
-
-/* ── Intersection observer hook ── */
-function useInView(threshold = 0.2) {
-  const ref = useRef(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) setInView(true); }, { threshold });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [threshold]);
-  return [ref, inView];
-}
-
-const StatItem = ({ value, suffix='', label, delay=0 }) => {
-  const [ref, inView] = useInView();
-  const count = useCounter(value, 1400, inView);
-  return (
-    <div ref={ref} style={{ textAlign:'center', animation: inView ? `fadeIn .6s ease ${delay}s both` : 'none' }}>
-      <div className="stat-value">{typeof value === 'number' ? count + suffix : value}</div>
-      <div className="stat-label">{label}</div>
-    </div>
-  );
-};
-
 const Home = () => {
   const [testimonials, setTestimonials] = useState([]);
 
+  const [nisab, setNisab] = useState(null);
+
   useEffect(() => {
+    axios.get(`${API}/api/nisab`).then(r => setNisab(r.data)).catch(() => {});
     axios.get(`${API}/api/testimonials`)
       .then(r => setTestimonials(r.data.slice(0, 3)))
       .catch(() => {});
   }, []);
 
   const features = [
-    { icon: <Calculator size={24}/>, title:'Smart Calculator', desc:'Live nisab data from real-time gold & silver prices. Precise 2.5% calculation across cash, assets, and livestock.' },
-    { icon: <Shield size={24}/>, title:'Secure & Transparent', desc:'Every Zakat transaction is tracked end-to-end. Blockchain-level accountability for every rupee donated.' },
-    { icon: <MessageSquare size={24}/>, title:'AI Fiqh Assistant', desc:'Powered by Google Gemini. Ask any Zakat question and receive answers grounded in Quran and authentic Hadith.' },
+    { icon: <Calculator size={24}/>, title:'Zakat Calculator', desc:'Gold or silver nisab, metals by weight, cash, stock, investments, receivables and deductions.' },
+    { icon: <Shield size={24}/>, title:'Donation Timeline', desc:'Each donation shows when it was received, allocated and distributed.' },
+    { icon: <MessageSquare size={24}/>, title:'AI Fiqh Assistant', desc:'An optional AI assistant for general Zakat questions. Confirm rulings with a scholar.' },
     { icon: <MapPin size={24}/>, title:'Geospatial Appeals', desc:'Approved aid applications plotted on a live map. See exactly where Zakat is going in your community.' },
-    { icon: <Building2 size={24}/>, title:'NGO Portal', desc:'Verified organizations submit appeals, track funding, and receive direct disbursements — fully digitized.' },
-    { icon: <Zap size={24}/>, title:'Instant Processing', desc:'Stripe-powered donations, PDF receipts, and email confirmations — processed in seconds, not days.' },
+    { icon: <Building2 size={24}/>, title:'NGO Portal', desc:'Organisations register with their details and the admin reviews each request.' },
+    { icon: <Zap size={24}/>, title:'PDF Receipts', desc:'Card donations through Stripe Checkout, with a PDF receipt for every donation.' },
   ];
 
   const howItWorks = [
-    { step:'01', title:'Calculate', desc:'Use our live calculator to determine your exact Zakat liability based on current nisab thresholds.' },
-    { step:'02', title:'Donate',    desc:'Pay securely via credit/debit card through Stripe. Receive an instant receipt by email.' },
-    { step:'03', title:'Track',     desc:'Follow your contribution on the live map and see the real-world impact of your generosity.' },
+    { step:'01', title:'Calculate', desc:'Use the calculator to estimate your Zakat against the current nisab threshold.' },
+    { step:'02', title:'Donate',    desc:'Choose a cause and pay by card through Stripe Checkout.' },
+    { step:'03', title:'Track',     desc:'Follow your donation on its timeline and download the receipt.' },
   ];
 
   return (
@@ -163,10 +129,10 @@ const Home = () => {
         <div className="container hero-content">
           <div className="hero-copy animate-slide-left">
             <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1.25rem' }}>
-              <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Trusted · Transparent · Digital</span>
+              <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Calculate · Donate · Track</span>
             </div>
             <h1>Smart Zakat Management for the Modern Ummah</h1>
-            <p>Calculate, donate, and track your Zakat obligation with precision. Our AI-driven system ensures every rupee reaches the right hands.</p>
+            <p>Work out what you owe, donate to a cause and follow your donation until it is distributed.</p>
             <div className="hero-actions">
               <Link to="/donation" className="btn btn-gold btn-lg">
                 <Heart size={18}/> Donate Zakat <ArrowRight size={18}/>
@@ -184,15 +150,15 @@ const Home = () => {
                   <CheckCircle2 size={22} color="var(--primary)"/>
                 </div>
                 <div>
-                  <div style={{ fontWeight:700, fontSize:'.95rem', color:'var(--primary)' }}>Zakat Confirmed</div>
-                  <div style={{ fontSize:'.8rem', color:'var(--text-muted)' }}>Your obligation is fulfilled</div>
+                  <div style={{ fontWeight:700, fontSize:'.95rem', color:'var(--primary)' }}>Worked example</div>
+                  <div style={{ fontSize:'.8rem', color:'var(--text-muted)' }}>How 2.5% is applied</div>
                 </div>
               </div>
 
               {[
-                { label:'Nisab Threshold',  val:'PKR 1,59,213' },
-                { label:'Your Assets',      val:'PKR 5,00,000' },
-                { label:'Zakat Due (2.5%)', val:'PKR 8,520', highlight:true },
+                { label: nisab?.estimated ? 'Silver nisab (estimate)' : 'Silver nisab today', val: nisab ? formatPKR(nisab.silverNisabThreshold) : '...' },
+                { label:'Example net wealth', val: formatPKR(500000) },
+                { label:'Zakat due (2.5%)', val: formatPKR(calculateZakat({ assets:{ cash:500000 }, nisab: 1 }).zakat), highlight:true },
               ].map(row => (
                 <div key={row.label} style={{
                   display:'flex', justifyContent:'space-between',
@@ -218,11 +184,10 @@ const Home = () => {
       {/* ── STATS ────────────────────────────────────────────────────────── */}
       <section style={{ background:'#fff', borderBottom:'1px solid var(--border)', padding:'3rem 0' }}>
         <div className="container">
-          <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(200px, 1fr))', gap:'2rem' }}>
-            <StatItem value={2.5}  suffix="%"  label="Obligatory Purification" delay={0}   />
-            <StatItem value={50}   suffix="k+" label="Lives Impacted"           delay={0.1} />
-            <StatItem value={100}  suffix="%"  label="Transparent & Tracked"    delay={0.2} />
-            <StatItem value={24}   suffix="/7" label="Automated System"         delay={0.3} />
+          <div className="facts">
+            {[['2.5%', 'Zakat rate on net wealth'], ['87.48 g', 'Gold nisab (7.5 tola)'], ['612.36 g', 'Silver nisab (52.5 tola)'], ['3 stages', 'Received, allocated, distributed']].map(([value, label]) => (
+              <div key={label}><strong>{value}</strong><span>{label}</span></div>
+            ))}
           </div>
         </div>
       </section>
@@ -318,7 +283,7 @@ const Home = () => {
           <span className="gold-bar" style={{ margin:'0 auto 1.25rem' }}/>
           <h2 style={{ marginBottom:'1rem' }}>Ready to Fulfil Your Zakat?</h2>
           <p style={{ maxWidth:480, margin:'0 auto 2rem', color:'var(--text-secondary)' }}>
-            Join thousands of donors who trust Smart Zakat for transparent, verifiable, and impactful Zakat management.
+            Start with the calculator, then donate and follow the timeline.
           </p>
           <div style={{ display:'flex', justifyContent:'center', gap:'1rem', flexWrap:'wrap' }}>
             <Link to="/donation"   className="btn btn-primary btn-lg"><Heart size={18}/> Donate Now</Link>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ShieldCheck, Trash2, UserPlus, Eye, EyeOff, AlertTriangle } from 'lucide-react';
 
-const API = `${import.meta.env.VITE_API_URL}/api/auth`;
+const API = `${import.meta.env.VITE_API_URL || ''}/api/auth`;
 
 const AdminSetup = () => {
   const navigate = useNavigate();

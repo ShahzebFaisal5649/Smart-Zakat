@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [form,    setForm]    = useState({ email:'', password:'' });
   const [showPwd, setShowPwd] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -20,7 +21,8 @@ const Login = () => {
       const res = await axios.post(`${API}/api/auth/login`, form);
       localStorage.setItem('user', JSON.stringify(res.data));
       const role = res.data.role;
-      if (role === 'admin')  navigate('/admin');
+      if (location.state?.from) navigate(location.state.from, { replace:true });
+      else if (role === 'admin')  navigate('/admin');
       else if (role === 'ngo') navigate('/ngo-register');
       else navigate('/');
     } catch (err) {
@@ -92,11 +94,6 @@ const Login = () => {
           </div>
         </div>
 
-        {/* Demo credentials */}
-        <div style={{ marginTop:'1.25rem', background:'rgba(11,61,46,.04)', border:'1px solid rgba(11,61,46,.1)', borderRadius:10, padding:'1rem', fontSize:'.78rem' }}>
-          <p style={{ fontWeight:700, color:'var(--primary)', marginBottom:'.4rem' }}>Demo Credentials</p>
-          <p style={{ color:'var(--text-muted)', margin:0 }}>Role is set during registration. Use Admin role for full dashboard access.</p>
-        </div>
       </div>
     </div>
   );

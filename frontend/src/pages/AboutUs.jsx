@@ -18,9 +18,9 @@ const principles = [
 ];
 
 const platform = [
-  { initial:'🛡', title:"Shari'ah Board",  desc:'Every distribution channel is reviewed by certified Islamic finance scholars to ensure full compliance with Quranic directives on Zakat.' },
-  { initial:'⚡', title:'Technology',      desc:'MERN stack (MongoDB · Express · React · Node.js), Stripe payments, Google Gemini AI, and real-time precious metal price feeds.' },
-  { initial:'🌍', title:'National Reach',  desc:'Operating across all four provinces of Pakistan with geospatial tracking of every approved aid disbursement on a live map.' },
+  { initial:'🛡', title:'Scholar Guidance',  desc:'This is a student project. Rulings it shows should be confirmed with a qualified scholar.' },
+  { initial:'⚡', title:'Technology',      desc:'MERN stack (MongoDB · Express · React · Node.js), Stripe payments, an optional AI assistant and precious metal price feeds.' },
+  { initial:'🌍', title:'Appeal Map',      desc:'Approved aid requests are shown by district on a map, without names.' },
 ];
 
 const AboutUs = () => (
@@ -59,7 +59,7 @@ const AboutUs = () => (
     {/* Core Principles */}
     <section className="section" style={{ background:'#fff' }}>
       <div className="container">
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'4rem', alignItems:'center' }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap:'3rem', alignItems:'center' }}>
           <div>
             <div className="section-eyebrow">What We Built</div>
             <h2 style={{ marginBottom:'1rem' }}>A Complete Zakat Ecosystem</h2>
@@ -77,9 +77,9 @@ const AboutUs = () => (
           </div>
           <div style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
             {[
-              { icon:<Zap size={22}/>,   label:'Automated',   val:'Calculation & distribution fully automated' },
+              { icon:<Zap size={22}/>,   label:'Automated',   val:'Calculation and receipts are automatic' },
               { icon:<Shield size={22}/>,label:'Secure',      val:'Stripe payments + JWT authentication' },
-              { icon:<Globe size={22}/>, label:'Transparent', val:'Every transaction tracked & visible' },
+              { icon:<Globe size={22}/>, label:'Transparent', val:'A timeline for every donation' },
               { icon:<Heart size={22}/>, label:'Impactful',   val:'Direct connection between donor and recipient' },
             ].map((item,i) => (
               <div key={i} style={{ display:'flex', alignItems:'center', gap:'1rem', padding:'1.1rem 1.25rem', background:'var(--bg)', borderRadius:12, border:'1px solid var(--border)' }}>

@@ -5,27 +5,12 @@ import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Fix for default marker icons in production builds
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png',
-  iconUrl:       'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
-  shadowUrl:     'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png'
-});
+// Inline marker so the map does not depend on third party image hosts.
+const greenIcon = L.divIcon({ className: 'map-pin', iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10] });
 
-// Custom green marker for approved applications
-const greenIcon = new L.Icon({
-  iconUrl:       'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-  shadowUrl:     'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize:      [25, 41],
-  iconAnchor:    [12, 41],
-  popupAnchor:   [1, -34],
-  shadowSize:    [41, 41]
-});
+const API = import.meta.env.VITE_API_URL || '';
 
-const API = import.meta.env.VITE_API_URL;
-
-const Map = () => {
+const AppealMap = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState('');
@@ -73,7 +58,7 @@ const Map = () => {
               <MapPin size={36} /> Geospatial Appeal Map
             </h1>
             <p style={{ color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-              Approved Zakat appeals visualized across Pakistan. Each pin represents a verified recipient.
+              Approved Zakat appeals visualized across Pakistan. Each pin is an approved request. Names are not shown, to protect recipients&apos; privacy.
             </p>
             {applications.length > 0 && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', backgroundColor: '#dcfce7', color: '#166534', padding: '0.3rem 0.8rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600 }}>
@@ -110,16 +95,12 @@ const Map = () => {
                   >
                     <Popup maxWidth={260}>
                       <div style={{ fontFamily: 'Arial, sans-serif' }}>
-                        <h4 style={{ margin: '0 0 6px 0', color: '#0f766e', fontWeight: 700 }}>{app.name}</h4>
                         <p style={{ margin: '3px 0', fontSize: '0.82rem', color: '#555' }}>
                           <strong>District:</strong> {app.district}
                         </p>
                         <p style={{ margin: '3px 0', fontSize: '0.82rem', color: '#555' }}>
                           <strong>Scheme:</strong> {app.scheme}
                         </p>
-                        {app.description && (
-                          <p style={{ margin: '3px 0', fontSize: '0.82rem', color: '#555' }}>{app.description}</p>
-                        )}
                         {app.amountNeeded > 0 && (
                           <p style={{ margin: '6px 0 3px 0', fontSize: '0.9rem', fontWeight: 700, color: '#0f766e' }}>
                             Needs: PKR {app.amountNeeded.toLocaleString()}
@@ -164,7 +145,7 @@ const Map = () => {
           <div style={{ display: 'flex', gap: '1.5rem', justifyContent: 'center', marginTop: '1.5rem', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               <div style={{ width: 14, height: 14, backgroundColor: '#22c55e', borderRadius: '50%' }}></div>
-              Approved Zakat Recipient
+              Approved request
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
               <MapPin size={14} /> Click a pin for details
@@ -176,4 +157,4 @@ const Map = () => {
   );
 };
 
-export default Map;
+export default AppealMap;

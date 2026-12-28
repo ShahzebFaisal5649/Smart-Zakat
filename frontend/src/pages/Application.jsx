@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ClipboardList, User, MapPin, Upload, Send, CheckCircle, X } from 'lucide-react';
 import DocumentUpload from '../components/DocumentUpload';
 import axios from 'axios';
+import { Link } from 'react-router-dom';
+import { authConfig } from '../lib/api';
 
 const Application = () => {
   const [step, setStep] = useState(1);
@@ -17,10 +19,12 @@ const Application = () => {
     district: '',
     phone: '',
     scheme: 'Sustenance Support (Guzara)',
+    amountNeeded: '',
+    description: '',
     cnicProof: null
   });
 
-  const { name, cnic, email, address, district, phone, scheme, cnicProof } = formData;
+  const { name, cnic, email, address, district, phone, scheme, amountNeeded, description, cnicProof } = formData;
 
   const onChange = (e) => {
     if (e.target.name === 'cnicProof') {
@@ -35,40 +39,33 @@ const Application = () => {
     document.getElementById('file-upload').value = ""; // Reset input
   };
 
-  const nextStep = () => setStep(prev => prev + 1);
+  // Validate the visible step before moving on.
+  const nextStep = (e) => {
+    const form = e?.currentTarget?.form || e?.currentTarget;
+    if (form && !form.reportValidity()) return;
+    setError('');
+    setStep(prev => prev + 1);
+  };
   const prevStep = () => setStep(prev => prev - 1);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (step < 3) return nextStep();
+    if (step < 3) return nextStep(e);
 
     setLoading(true);
     setError('');
 
     try {
-      const user = JSON.parse(localStorage.getItem('user'));
       const uploadData = new FormData();
-      uploadData.append('applicantId', user?._id || '');
-      uploadData.append('name', name);
-      uploadData.append('cnic', cnic);
-      uploadData.append('email', email);
-      uploadData.append('address', address);
-      uploadData.append('district', district);
-      uploadData.append('phone', phone);
-      uploadData.append('scheme', scheme);
-      if (cnicProof) {
-        uploadData.append('cnicProof', cnicProof);
-      }
-      
-      // Append supporting documents
-      supportingDocs.forEach((doc, index) => {
-        uploadData.append(`supportingDocs`, doc.file);
-      });
+      const fields = { name, cnic, email, address, district, phone, scheme, amountNeeded, description };
+      Object.entries(fields).forEach(([key, value]) => uploadData.append(key, value));
+      if (cnicProof) uploadData.append('cnicProof', cnicProof);
+      supportingDocs.forEach((file) => uploadData.append('supportingDocs', file));
 
-      await axios.post(`${import.meta.env.VITE_API_URL}/api/applications`, uploadData);
+      await axios.post(`${import.meta.env.VITE_API_URL || ''}/api/applications`, uploadData, authConfig());
       setSubmitted(true);
     } catch (err) {
-      setError('Form submission failed. Please try again.');
+      setError(err.response?.data?.message || 'Form submission failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -80,9 +77,12 @@ const Application = () => {
         <CheckCircle size={80} color="var(--success)" style={{ marginBottom: '2rem' }} />
         <h1 style={{ color: 'var(--primary)', marginBottom: '1rem' }}>Application Submitted!</h1>
         <p style={{ color: 'var(--text-muted)', maxWidth: '500px', margin: '0 auto 2.5rem auto' }}>
-          Your Zakat application has been received and is now being verified by our automated system. You will receive an email update within 3-5 business days.
+          Your Zakat application has been received and is waiting for review by the admin. You can follow its status under My Applications.
         </p>
-        <button onClick={() => setSubmitted(false)} className="btn btn-primary">Submit Another Application</button>
+        <div className="button-row">
+          <Link to="/my-applications" className="btn btn-primary">View my applications</Link>
+          <button onClick={() => { setSubmitted(false); setStep(1); setSupportingDocs([]); }} className="btn btn-secondary">Submit another</button>
+        </div>
       </div>
     );
   }
@@ -96,7 +96,7 @@ const Application = () => {
             <p style={{ color: 'var(--text-muted)' }}>Complete the form below to apply for financial assistance under our various programs.</p>
           </div>
 
-          <div className="card" style={{ padding: '3rem' }}>
+          <div className="card" style={{ padding: 'clamp(1.25rem, 4vw, 3rem)' }}>
             {/* Progress Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '3rem', position: 'relative' }}>
               <div style={{ position: 'absolute', top: '20px', left: 0, right: 0, height: '2px', backgroundColor: '#eee', zIndex: 0 }}></div>
@@ -121,7 +121,7 @@ const Application = () => {
               {step === 1 && (
                 <div className="animate-fade">
                   <h3 style={{ marginBottom: '2rem', color: 'var(--primary)' }}>Personal Information</h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem' }}>
                     <div>
                       <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>Full Name</label>
                       <input 
@@ -130,7 +130,7 @@ const Application = () => {
                         value={name}
                         onChange={onChange}
                         required
-                        placeholder="John Doe" 
+                        placeholder="Full name" 
                         style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-light)' }} 
                       />
                     </div>
@@ -178,7 +178,7 @@ const Application = () => {
                       style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-light)', fontFamily: 'inherit' }}
                     ></textarea>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                     <div>
                       <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500 }}>District</label>
                       <input 
@@ -229,6 +229,15 @@ const Application = () => {
                     </select>
                   </div>
 
+                  <div className="form-group">
+                    <label htmlFor="amountNeeded">Amount needed (PKR)</label>
+                    <input id="amountNeeded" type="number" min="0" name="amountNeeded" value={amountNeeded} onChange={onChange} placeholder="e.g. 40000" />
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="description">Your situation (optional, seen only by the admin)</label>
+                    <textarea id="description" name="description" value={description} onChange={onChange} maxLength={2000} rows="3" />
+                  </div>
+
                   {/* Supporting Documents Upload */}
                   <div style={{ marginBottom: '2rem' }}>
                     <h4 style={{ marginBottom: '1rem', color: 'var(--primary)' }}>Supporting Documents</h4>
@@ -239,7 +248,7 @@ const Application = () => {
                       files={supportingDocs} 
                       onFilesChange={setSupportingDocs}
                       maxFiles={5}
-                      acceptedTypes={['.pdf', '.jpg', '.jpeg', '.png']}
+                      acceptedFormats=".pdf,.jpg,.jpeg,.png"
                     />
                   </div>
 
@@ -253,6 +262,7 @@ const Application = () => {
                         name="cnicProof"
                         onChange={onChange}
                         id="file-upload"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         style={{ display: 'none' }} 
                       />
                       {cnicProof ? (

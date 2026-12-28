@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { authConfig, getUser } from '../lib/api';
 import {
   ClipboardList, CheckCircle2, XCircle, Clock,
   AlertCircle, FileText, ArrowRight, User, Calendar,
   MapPin, CreditCard, Plus
 } from 'lucide-react';
 
-const API = import.meta.env.VITE_API_URL;
+const API = import.meta.env.VITE_API_URL || '';
 
 const STATUS = {
   approved: { label:'Approved',      color:'#15803d', bg:'#dcfce7', border:'#86efac', icon:<CheckCircle2 size={14}/> },
@@ -21,11 +22,10 @@ const MyApplications = () => {
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState('');
 
-  const user = JSON.parse(localStorage.getItem('user'));
+  const user = getUser();
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
-    axios.get(`${API}/api/applications/my`, { headers:{ Authorization:`Bearer ${user.token}` } })
+    axios.get(`${API}/api/applications/my`, authConfig())
       .then(r => setApps(r.data))
       .catch(() => setError('Failed to load applications.'))
       .finally(() => setLoading(false));

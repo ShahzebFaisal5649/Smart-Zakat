@@ -4,7 +4,7 @@ import {
   BookOpen, Info, LayoutGrid, Heart, FileText,
   LogIn, UserPlus, User, LogOut, LayoutDashboard,
   Calculator, Building2, ChevronDown, Menu, X,
-  Globe, MessageSquare, HeadphonesIcon, MapPin
+  Globe, MessageSquare, HeadphonesIcon, MapPin, Receipt
 } from 'lucide-react';
 import logo from '../assets/logo.png';
 
@@ -36,9 +36,9 @@ const Navbar = () => {
 
   const closeMenus = () => { setMobileOpen(false); setServicesOpen(false); };
 
-  const handleLogout = () => { localStorage.removeItem('user'); navigate('/'); };
+  const handleLogout = () => { localStorage.removeItem('user'); closeMenus(); navigate('/'); };
   const isActive = (p) => location.pathname === p;
-  const isServiceActive = ['/calculator','/donation','/application','/chatbot','/map','/support','/ngo-register','/testimonials'].includes(location.pathname);
+  const isServiceActive = ['/calculator','/donation','/application','/chatbot','/map','/support','/ngo-register','/testimonials','/my-donations'].includes(location.pathname);
 
   const mainLinks = [
     { name: 'Home',      path: '/',          icon: null },
@@ -50,6 +50,7 @@ const Navbar = () => {
   const serviceLinks = [
     { name: 'Zakat Calculator', path: '/calculator',   icon: <Calculator size={15}/>,     desc: 'Calculate your Zakat obligation' },
     { name: 'Make a Donation',  path: '/donation',     icon: <Heart size={15}/>,          desc: 'Donate to the Zakat pool' },
+    { name: 'My Donations',     path: '/my-donations', icon: <Receipt size={15}/>,        desc: 'Timeline and PDF receipts' },
     { name: 'Apply for Aid',    path: '/application',  icon: <FileText size={15}/>,       desc: 'Submit a Zakat application' },
     { name: 'AI Assistant',     path: '/chatbot',      icon: <MessageSquare size={15}/>,  desc: 'Ask Fiqh & Zakat questions' },
     { name: 'Appeal Map',       path: '/map',          icon: <MapPin size={15}/>,         desc: 'View approved appeals on map' },
@@ -146,7 +147,7 @@ const Navbar = () => {
           </div>
 
           {/* Mobile toggle */}
-          <button className="mobile-toggle" onClick={() => setMobileOpen(p => !p)}>
+          <button className="mobile-toggle" aria-label="Menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(p => !p)}>
             {mobileOpen ? <X size={20}/> : <Menu size={20}/>}
           </button>
         </div>
