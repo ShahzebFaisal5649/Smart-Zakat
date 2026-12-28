@@ -1,79 +1,122 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import ProtectedRoute from './components/ProtectedRoute';
-import Home from './pages/Home';
-import DemoBanner from './components/DemoBanner';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import PublicLayout from './components/PublicLayout';
+import { useSession } from './lib/session';
+import { Loading } from './components/ui';
+import { isStaff } from '../../shared/rules';
+import Home from './pages/public/Home';
 
-// Everything except the landing page is loaded on demand (charts and maps are large).
-const AboutUs = lazy(() => import('./pages/AboutUs'));
-const Programs = lazy(() => import('./pages/Programs'));
-const InfoDesk = lazy(() => import('./pages/InfoDesk'));
-const Calculator = lazy(() => import('./pages/Calculator'));
-const Donation = lazy(() => import('./pages/Donation'));
-const DonationSuccess = lazy(() => import('./pages/DonationSuccess'));
-const MyDonations = lazy(() => import('./pages/MyDonations'));
-const Application = lazy(() => import('./pages/Application'));
-const MyApplications = lazy(() => import('./pages/MyApplications'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const NGORegister = lazy(() => import('./pages/NGORegister'));
-const Chatbot = lazy(() => import('./pages/Chatbot'));
-const AppealMap = lazy(() => import('./pages/Map'));
-const Support = lazy(() => import('./pages/Support'));
-const Testimonials = lazy(() => import('./pages/Testimonials'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const AdminSetup = lazy(() => import('./pages/AdminSetup'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const named = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+const info = () => import('./pages/public/Info');
+const lists = () => import('./pages/public/Directory');
+const auth = () => import('./pages/public/Auth');
+const pledges = () => import('./pages/app/Pledges');
+const requests = () => import('./pages/app/Requests');
+const support = () => import('./pages/app/Support');
+const account = () => import('./pages/app/Account');
+const manage = () => import('./pages/app/Manage');
 
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  return null;
+const Calculator = lazy(() => import('./pages/public/Calculator'));
+const Give = lazy(() => import('./pages/public/Give'));
+const Appeals = lazy(() => import('./pages/public/Appeals'));
+const Assistant = lazy(() => import('./pages/public/Assistant'));
+const PledgeLookup = named(info, 'PledgeLookup');
+const Programs = named(info, 'Programs');
+const Learn = named(info, 'Learn');
+const About = named(info, 'About');
+const NotFound = named(info, 'NotFound');
+const Organisations = named(lists, 'Organisations');
+const Updates = named(lists, 'Updates');
+const Stories = named(lists, 'Stories');
+const SignIn = named(auth, 'SignIn');
+const Register = named(auth, 'Register');
+const Setup = named(auth, 'Setup');
+
+const Shell = lazy(() => import('./pages/app/Shell'));
+const Overview = lazy(() => import('./pages/app/Overview'));
+const Pledges = named(pledges, 'Pledges');
+const PledgeDetail = named(pledges, 'PledgeDetail');
+const Requests = named(requests, 'Requests');
+const NewRequest = named(requests, 'NewRequest');
+const RequestDetail = named(requests, 'RequestDetail');
+const Tickets = named(support, 'Tickets');
+const TicketDetail = named(support, 'TicketDetail');
+const Calculations = named(account, 'Calculations');
+const Notifications = named(account, 'Notifications');
+const Settings = named(account, 'Settings');
+const MyOrganisation = named(account, 'MyOrganisation');
+const Feedback = named(account, 'Feedback');
+const OrganisationReview = named(manage, 'OrganisationReview');
+const UpdatesAdmin = named(manage, 'UpdatesAdmin');
+const People = named(manage, 'People');
+const Analytics = named(manage, 'Analytics');
+const Prices = named(manage, 'Prices');
+
+const Guard = ({ need, children }) => {
+  const { user } = useSession();
+  const location = useLocation();
+  if (user === undefined) return <div className="container page-wait"><Loading /></div>;
+  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
+  if ((need === 'staff' && !isStaff(user.role)) || (need === 'admin' && user.role !== 'admin')) return <Navigate to="/app" replace />;
+  return children;
 };
 
-const signedIn = (page, role) => <ProtectedRoute role={role}>{page}</ProtectedRoute>;
+// Addresses from earlier versions of the site keep working.
+const MOVED = [
+  ['/donation', '/give'], ['/donation/success', '/give'], ['/my-donations', '/app/pledges'], ['/application', '/app/requests/new'],
+  ['/my-applications', '/app/requests'], ['/login', '/signin'], ['/ngo-register', '/app/organisation'], ['/chatbot', '/assistant'],
+  ['/map', '/appeals'], ['/support', '/app/support'], ['/testimonials', '/stories'], ['/info-desk', '/learn'],
+  ['/admin', '/app'], ['/analytics', '/app/analytics'], ['/admin/setup', '/setup'],
+];
 
-function App() {
+export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <Router>
-      <ScrollToTop />
-      <div className="app-shell">
-        <DemoBanner />
-        <Navbar />
-        <main>
-          <Suspense fallback={<p className="page-loading">Loading...</p>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<AboutUs />} />
-              <Route path="/programs" element={<Programs />} />
-              <Route path="/info-desk" element={<InfoDesk />} />
-              <Route path="/calculator" element={<Calculator />} />
-              <Route path="/donation" element={<Donation />} />
-              <Route path="/donation/success" element={<DonationSuccess />} />
-              <Route path="/my-donations" element={signedIn(<MyDonations />)} />
-              <Route path="/application" element={signedIn(<Application />)} />
-              <Route path="/my-applications" element={signedIn(<MyApplications />)} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/ngo-register" element={<NGORegister />} />
-              <Route path="/chatbot" element={<Chatbot />} />
-              <Route path="/map" element={<AppealMap />} />
-              <Route path="/support" element={<Support />} />
-              <Route path="/testimonials" element={<Testimonials />} />
-              <Route path="/admin" element={signedIn(<AdminDashboard />, 'admin')} />
-              <Route path="/analytics" element={signedIn(<Analytics />, 'admin')} />
-              <Route path="/admin/setup" element={<AdminSetup />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
-    </Router>
+    <Suspense fallback={<div className="container page-wait"><Loading /></div>}>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/calculator" element={<Calculator />} />
+          <Route path="/give" element={<Give />} />
+          <Route path="/pledge" element={<PledgeLookup />} />
+          <Route path="/pledge/:reference" element={<PledgeLookup />} />
+          <Route path="/appeals" element={<Appeals />} />
+          <Route path="/organisations" element={<Organisations />} />
+          <Route path="/updates" element={<Updates />} />
+          <Route path="/stories" element={<Stories />} />
+          <Route path="/programs" element={<Programs />} />
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/assistant" element={<Assistant />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/setup" element={<Setup />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+        <Route path="/app" element={<Guard><Shell /></Guard>}>
+          <Route index element={<Overview />} />
+          <Route path="pledges" element={<Pledges />} />
+          <Route path="pledges/:id" element={<PledgeDetail />} />
+          <Route path="requests" element={<Requests />} />
+          <Route path="requests/new" element={<NewRequest />} />
+          <Route path="requests/:id" element={<RequestDetail />} />
+          <Route path="support" element={<Tickets />} />
+          <Route path="support/:id" element={<TicketDetail />} />
+          <Route path="calculations" element={<Calculations />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="organisation" element={<MyOrganisation />} />
+          <Route path="feedback" element={<Feedback />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="organisations" element={<Guard need="staff"><OrganisationReview /></Guard>} />
+          <Route path="analytics" element={<Guard need="staff"><Analytics /></Guard>} />
+          <Route path="updates" element={<Guard need="admin"><UpdatesAdmin /></Guard>} />
+          <Route path="people" element={<Guard need="admin"><People /></Guard>} />
+          <Route path="prices" element={<Guard need="admin"><Prices /></Guard>} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Route>
+        {MOVED.map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
+      </Routes>
+    </Suspense>
   );
 }
-
-export default App;

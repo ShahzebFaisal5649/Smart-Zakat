@@ -1,158 +1,176 @@
-const test = require('node:test');
-const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
-const pdfParse = require('pdf-parse/lib/pdf-parse.js');
-const { startTestApp } = require('./helpers');
-const { uploadRoot } = require('../utils/upload');
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { connectPglite, migrate } from '../db.js';
+import { handle } from '../app.js';
 
-let api, login, stop, donor, other, adminUser;
-const createdFiles = [];
+let db;
+process.env.ADMIN_SECRET = 'test-secret-long-enough-123';
+// Tests never call outside services, whatever keys the shell has.
+for (const k of ['GEMINI_API_KEY', 'GROQ_API_KEY', 'GOLD_API_KEY', 'METAL_API_KEY', 'DATABASE_URL', 'POSTGRES_URL']) delete process.env[k];
+before(async () => { db = await migrate(await connectPglite()); });
+after(() => db.close());
 
-test.before(async () => {
-  ({ api, login, stop } = await startTestApp());
-  donor = await login('donor@example.com');
-  other = await login('other@example.com');
-  adminUser = await login('admin@example.com', 'admin');
-});
-test.after(async () => {
-  createdFiles.forEach((f) => fs.rmSync(path.join(uploadRoot, f), { force: true }));
-  await stop();
-});
+let ip = 0;
+const client = () => {
+  let cookie = '';
+  const address = `10.0.0.${++ip}`;
+  const call = async (method, path, body, extra = {}) => {
+    const [route, qs] = path.split('?');
+    const out = await handle({ method, path: route, query: Object.fromEntries(new URLSearchParams(qs)), body, ip: address,
+      headers: { cookie, 'x-requested-with': 'smart-zakat', ...extra } }, db);
+    const set = out.headers['Set-Cookie'];
+    if (set) cookie = set.split(';')[0];
+    return { status: out.status, headers: out.headers, data: String(out.headers['Content-Type']).includes('json') ? JSON.parse(out.body) : out.body };
+  };
+  return call;
+};
 
-const binary = (req) => req.buffer(true).parse((res, cb) => {
-  const chunks = [];
-  res.on('data', (c) => chunks.push(c));
-  res.on('end', () => cb(null, Buffer.concat(chunks)));
-});
+const register = async (email, role = 'donor') => {
+  const c = client();
+  const r = await c('POST', '/register', { name: email.split('@')[0] + ' Person', email, password: 'password-123', role });
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  c.id = r.data.user.id;
+  return c;
+};
 
-test('profile can be updated without changing the password', async () => {
-  const res = await api.put('/api/auth/profile').set(donor.auth).send({ location: 'Lahore' });
-  assert.equal(res.status, 200);
-  assert.equal(res.body.location, 'Lahore');
-  const again = await api.post('/api/auth/login').send({ email: 'donor@example.com', password: 'secret123' });
-  assert.equal(again.status, 200);
-});
+const PDF = Buffer.from('%PDF-1.4\n% test file\n').toString('base64');
+const request = {
+  name: 'Amina Bibi', cnic: '12345-1234567-1', email: 'a@example.com', phone: '0300 1234567', address: 'House 1, Street 2',
+  district: 'Multan', scheme: 'Medical treatment', description: 'Treatment costs for a family member over three months.',
+  amount: 50000, household: 5, monthlyIncome: 20000,
+};
 
-test('public registration cannot create an admin and rejects non string input', async () => {
-  const asAdmin = await api.post('/api/auth/register').send({ name: 'x', email: 'x@example.com', password: 'secret123', role: 'admin' });
-  assert.equal(asAdmin.status, 403);
-  const injected = await api.post('/api/auth/login').send({ email: { $ne: null }, password: 'x' });
-  assert.equal(injected.status, 400);
-});
-
-test('donations cannot be forged by the public', async () => {
-  assert.equal((await api.post('/api/donations').send({ amount: 5000, cause: 'x' })).status, 401);
-  assert.equal((await api.post('/api/donations').set(donor.auth).send({ amount: 5000, cause: 'x' })).status, 403);
-  const event = { type: 'checkout.session.completed', data: { object: { id: 'cs_x', amount_total: 100 } } };
-  assert.notEqual((await api.post('/api/donations/webhook').send(event)).status, 200);
+test('every table is created in the zakat schema and none in public', async () => {
+  const rows = await db.query("select table_schema, count(*) as n from information_schema.tables where table_schema in ('public','zakat') group by 1");
+  assert.deepEqual(rows.map((r) => r.table_schema), ['zakat']);
+  assert.ok(Number(rows[0].n) >= 16);
 });
 
-test('checkout is disabled without Stripe unless demo payments are enabled', async () => {
-  const off = await api.post('/api/donations/create-checkout-session').send({ amount: 5000, cause: 'Education' });
-  assert.equal(off.status, 503);
-  process.env.DEMO_PAYMENTS = 'true';
-  process.env.NODE_ENV = 'production';
-  assert.equal((await api.get('/api/donations/config')).body.mode, 'disabled');
-  delete process.env.NODE_ENV;
+test('production without a database refuses instead of using local storage', async () => {
+  const saved = { ...process.env };
+  delete process.env.DATABASE_URL; delete process.env.POSTGRES_URL;
+  process.env.VERCEL = '1';
+  const out = await handle({ method: 'GET', path: '/stats', headers: {} });
+  assert.equal(out.status, 503);
+  process.env.VERCEL = saved.VERCEL ?? '';
+  delete process.env.VERCEL;
 });
 
-test('donation journey: demo checkout, timeline and PDF receipt', async () => {
-  process.env.DEMO_PAYMENTS = 'true';
-  const tooSmall = await api.post('/api/donations/create-checkout-session').set(donor.auth).send({ amount: 50, cause: 'Education' });
-  assert.equal(tooSmall.status, 400);
-
-  const checkout = await api.post('/api/donations/create-checkout-session').set(donor.auth)
-    .send({ amount: 7500, cause: 'Education', donorId: String(other.user._id) });
-  assert.equal(checkout.status, 200);
-  const mine = (await api.get('/api/donations/my').set(donor.auth)).body;
-  assert.equal(mine.length, 1, 'donor comes from the token, not the body');
-  assert.deepEqual(mine[0].timeline.map((t) => t.stage), ['received']);
-  const { _id } = mine[0];
-
-  const skip = await api.post(`/api/donations/${_id}/timeline`).set(adminUser.auth).send({ stage: 'distributed' });
-  assert.equal(skip.status, 400);
-  const forbidden = await api.post(`/api/donations/${_id}/timeline`).set(donor.auth).send({ stage: 'allocated' });
-  assert.equal(forbidden.status, 403);
-  const moved = await api.post(`/api/donations/${_id}/timeline`).set(adminUser.auth).send({ stage: 'allocated', note: 'School fees' });
-  assert.equal(moved.status, 200);
-  assert.equal(moved.body.timeline.length, 2);
-
-  assert.equal((await api.get(`/api/donations/${_id}/receipt`).set(other.auth)).status, 404);
-  const pdf = await binary(api.get(`/api/donations/${_id}/receipt`).set(donor.auth));
-  assert.equal(pdf.status, 200);
-  assert.equal(pdf.headers['content-type'], 'application/pdf');
-  const { text, numpages } = await pdfParse(pdf.body);
-  assert.equal(numpages, 1);
-  assert.match(text, /PKR 7,500/);
-  assert.match(text, /School fees/);
-  assert.match(text, /DEMO RECEIPT/);
+test('writes without the request header are blocked', async () => {
+  const out = await handle({ method: 'POST', path: '/register', headers: {}, body: {} }, db);
+  assert.equal(out.status, 403);
 });
 
-test('admin stats total every donation, grouped by month and stage', async () => {
-  assert.equal((await api.get('/api/stats').set(donor.auth)).status, 403);
-  const { body } = await api.get('/api/stats').set(adminUser.auth);
-  assert.equal(body.totalAmount, 7500);
-  assert.equal(body.monthly.length, 6);
-  assert.equal(body.monthly.at(-1).amount, 7500);
-  assert.equal(body.byStage.find((s) => s.name === 'allocated').amount, 7500);
+let admin;
+test('the first administrator needs the server secret, and only one can be created that way', async () => {
+  const c = client();
+  const body = { name: 'Admin Person', email: 'admin@example.com', password: 'password-123' };
+  assert.equal((await c('POST', '/register', { ...body, email: 'x@example.com', role: 'admin' })).status, 400);
+  assert.equal((await c('POST', '/setup', body)).status, 403);
+  assert.equal((await c('POST', '/setup', { ...body, secret: 'wrong' })).status, 403);
+  const saved = process.env.ADMIN_SECRET;
+  delete process.env.ADMIN_SECRET;
+  assert.equal((await c('POST', '/setup', { ...body, secret: '' })).status, 403);
+  process.env.ADMIN_SECRET = saved;
+  const ok = await c('POST', '/setup', { ...body, secret: saved });
+  assert.equal(ok.data.user.role, 'admin');
+  assert.equal((await client()('POST', '/setup', { ...body, email: 'b@example.com', secret: saved })).status, 409);
+  admin = c;
 });
 
-test('applications keep identity documents private', async () => {
-  const form = () => api.post('/api/applications').set(donor.auth)
-    .field('name', 'Sample').field('cnic', '12345-1234567-1').field('email', 'other@example.com')
-    .field('address', 'a').field('district', 'Lahore').field('phone', '1').field('scheme', 'Education');
-  assert.equal((await api.post('/api/applications').send({})).status, 401);
-
-  const res = await form()
-    .attach('cnicProof', Buffer.from('%PDF-1.4'), { filename: 'id.pdf', contentType: 'application/pdf' })
-    .attach('supportingDocs', Buffer.from('%PDF-1.4'), { filename: 'fees.pdf', contentType: 'application/pdf' });
-  assert.equal(res.status, 201);
-  assert.equal(res.body.supportingDocs.length, 1);
-  createdFiles.push(res.body.cnicProof, ...res.body.supportingDocs);
-
-  const url = `/api/applications/${res.body._id}/documents/${path.basename(res.body.cnicProof)}`;
-  assert.equal((await api.get(`/uploads/${res.body.cnicProof}`)).status, 404);
-  assert.equal((await api.get(url)).status, 401);
-  assert.equal((await api.get(url).set(other.auth)).status, 404);
-  assert.equal((await api.get(url).set(adminUser.auth)).status, 200);
-  // Using someone else's email address must not reveal the application to them.
-  assert.deepEqual((await api.get('/api/applications/my').set(other.auth)).body, []);
-
-  await api.put(`/api/applications/${res.body._id}`).set(adminUser.auth).send({ status: 'approved' });
-  const [pin] = (await api.get('/api/applications/public')).body;
-  assert.equal(pin.district, 'Lahore');
-  assert.equal(pin.name, undefined);
+test('sign in, session and rate limiting', async () => {
+  const c = await register('login@example.com');
+  assert.equal((await c('GET', '/me')).data.user.email, 'login@example.com');
+  await c('POST', '/signout');
+  assert.equal((await c('GET', '/pledges')).status, 401);
+  for (let i = 0; i < 8; i += 1) assert.equal((await c('POST', '/signin', { email: 'login@example.com', password: 'nope-nope' })).status, 401);
+  assert.equal((await c('POST', '/signin', { email: 'login@example.com', password: 'password-123' })).status, 429);
 });
 
-test('NGO registration accepts every focus area offered by the form', async () => {
-  const res = await api.post('/api/ngos').send({
-    name: 'n', registrationNumber: 'R1', email: 'n@example.com', phone: '1', address: 'a',
-    focusArea: 'Orphan Welfare', description: 'd', requiredAmount: 10,
-  });
-  assert.equal(res.status, 201);
+test('requests and documents are private, reviewed by staff, and listed without names', async () => {
+  const a = await register('applicant@example.com');
+  const other = await register('other@example.com');
+  assert.equal((await a('POST', '/applications', { ...request, cnic: '1' })).status, 400);
+  const { data: { id } } = await a('POST', '/applications', request);
+  const up = await a('POST', `/applications/${id}/documents`, { kind: 'cnic', filename: '../x<y>.pdf', data: PDF });
+  assert.equal(up.status, 200, JSON.stringify(up.data));
+  assert.equal((await a('POST', `/applications/${id}/documents`, { data: Buffer.from('<html>').toString('base64') })).status, 400);
+  assert.equal((await a('POST', `/applications/${id}/documents`, { data: Buffer.alloc(2.2 * 1024 * 1024, '%PDF-').toString('base64') })).status, 413);
+  const file = await a('GET', `/documents/${up.data.id}`);
+  assert.equal(file.headers['Content-Type'], 'application/pdf');
+  assert.match(file.data.toString(), /^%PDF/);
+  for (const path of [`/applications/${id}`, `/documents/${up.data.id}`]) assert.equal((await other('GET', path)).status, 404);
+  assert.equal((await other('GET', '/applications?scope=all')).data.applications.length, 0);
+  assert.equal((await other('POST', `/applications/${id}/review`, { status: 'approved' })).status, 403);
+  assert.equal((await admin('POST', `/applications/${id}/review`, { status: 'needs_info' })).status, 400);
+  await admin('POST', `/applications/${id}/review`, { status: 'needs_info', comment: 'Send a bill.', note: 'private note' });
+  await a('POST', `/applications/${id}/reply`, { message: 'Attached now.' });
+  const seen = (await a('GET', `/applications/${id}`)).data;
+  assert.equal(seen.application.status, 'in_review');
+  assert.ok(!JSON.stringify(seen).includes('private note'));
+  await admin('POST', `/applications/${id}/review`, { status: 'approved' });
+  const [appeal] = (await client()('GET', '/appeals')).data.appeals;
+  assert.equal(appeal.district, 'Multan');
+  assert.ok(appeal.lat && !('name' in appeal) && !('cnic' in appeal));
+  assert.ok((await a('GET', '/notifications')).data.unread >= 2);
 });
 
-test('invalid input is a 400, not a server error', async () => {
-  assert.equal((await api.post('/api/testimonials').set(donor.auth).send({ message: '' })).status, 400);
-  assert.equal((await api.post('/api/tickets').set(donor.auth).send({})).status, 400);
-  assert.equal((await api.post('/api/ngos').send({ registrationNumber: 'R2' })).status, 400);
-  assert.equal((await api.put('/api/tickets/not-an-id').set(adminUser.auth).send({ status: 'closed' })).status >= 400, true);
+test('pledges: recorded, private, anonymous, and only an admin marks them received', async () => {
+  const donor = await register('donor@example.com');
+  const stranger = await register('stranger@example.com');
+  assert.equal((await donor('POST', '/pledges', { amount: 50, cause: 'Education' })).status, 400);
+  const p = (await donor('POST', '/pledges', { amount: 5000, cause: 'Education', anonymous: true })).data;
+  assert.match(p.reference, /^SZ-/);
+  assert.equal((await stranger('GET', `/pledges/${p.id}`)).status, 404);
+  const staffView = (await admin('GET', '/pledges?scope=all')).data.pledges.find((x) => x.id === p.id);
+  assert.equal(staffView.donor, 'Anonymous');
+  assert.equal(staffView.contact, '');
+  assert.equal((await donor('POST', `/pledges/${p.id}/stage`, { stage: 'received' })).status, 403);
+  assert.equal((await admin('POST', `/pledges/${p.id}/stage`, { stage: 'distributed' })).status, 400);
+  assert.equal((await admin('POST', `/pledges/${p.id}/stage`, { stage: 'received' })).status, 200);
+  assert.equal((await donor('POST', `/pledges/${p.id}/cancel`)).status, 409);
+  const guest = client();
+  assert.equal((await guest('POST', '/pledges', { amount: 200, cause: 'Health' })).status, 400);
+  const g = (await guest('POST', '/pledges', { amount: 200, cause: 'Health', contact: 'guest@example.com' })).data;
+  const look = (await guest('GET', `/pledges/reference/${g.reference}`)).data;
+  assert.equal(look.pledge.status, 'pledged');
+  assert.ok(!JSON.stringify(look).includes('guest@example.com'));
 });
 
-test('nisab falls back to flagged estimates without price keys', async () => {
-  const { body } = await api.get('/api/nisab');
-  assert.equal(body.estimated, true);
-  assert.equal(body.silverNisabThreshold, Math.round(body.silverPricePerGram * 612.36));
-});
+test('organisations, tickets, feedback, updates, prices and roles', async () => {
+  const org = await register('org@example.com', 'ngo');
+  const body = { name: 'Helping Hands', registrationNumber: 'ab-12', email: 'o@example.com', phone: '0300 0000000', address: 'Main road, Lahore', focusArea: 'Health', description: 'We run a free clinic on two days of each week.', requiredAmount: 100000 };
+  await org('PUT', '/organisation', body);
+  assert.equal((await client()('GET', '/organisations')).data.organisations.length, 0);
+  const id = (await org('GET', '/organisation')).data.organisation.id;
+  await admin('POST', `/organisations/${id}/review`, { status: 'approved' });
+  assert.equal((await client()('GET', '/organisations')).data.organisations[0].name, 'Helping Hands');
 
-test('server faults do not leak database messages, and negative amounts are refused', async () => {
-  const bad = await api.put('/api/testimonials/not-an-id/approve').set(adminUser.auth);
-  assert.equal(bad.status >= 400, true);
-  assert.doesNotMatch(bad.body.message, /Cast|ObjectId|model/);
-  const ngo = await api.post('/api/ngos').send({
-    name: 'n', registrationNumber: 'R9', email: 'n@example.com', phone: '1', address: 'a',
-    focusArea: 'Orphan Welfare', description: 'd', requiredAmount: -5,
-  });
-  assert.equal(ngo.status, 400);
+  const t = (await org('POST', '/tickets', { subject: 'Help', description: 'I need some help please.' })).data;
+  await admin('POST', `/tickets/${t.id}/replies`, { message: 'Sure.' });
+  assert.equal((await org('GET', `/tickets/${t.id}`)).data.ticket.status, 'in_progress');
+  assert.equal((await org('PATCH', `/tickets/${t.id}`, { status: 'resolved' })).status, 403);
+  assert.equal((await org('PATCH', `/tickets/${t.id}`, { status: 'closed' })).status, 200);
+
+  await org('POST', '/stories', { message: 'Clear and simple to use.', rating: 5 });
+  assert.equal((await client()('GET', '/stories')).data.stories.length, 0);
+  const s = (await admin('GET', '/stories/review?scope=all')).data.stories[0];
+  await admin('PATCH', `/stories/${s.id}`, { approved: true });
+  assert.equal((await client()('GET', '/stories')).data.stories.length, 1);
+
+  assert.equal((await org('POST', '/updates', { title: 'x'.repeat(5), body: 'y'.repeat(20) })).status, 403);
+  const png = Buffer.from('89504e470d0a1a0a0000', 'hex').toString('base64');
+  const u = (await admin('POST', '/updates', { title: 'Winter drive', body: 'Blankets were handed out this week.', image: png })).data;
+  assert.equal((await client()('GET', `/updates/${u.id}/image`)).headers['Content-Type'], 'image/png');
+
+  assert.equal((await org('PUT', '/prices', { gold: 30000, silver: 400 })).status, 403);
+  assert.equal((await admin('PUT', '/prices', { gold: 30000, silver: 400 })).data.source, 'admin');
+  assert.equal((await client()('GET', '/nisab')).data.silverPricePerGram, 400);
+  assert.equal((await admin('PUT', '/prices', { gold: null })).data.source, 'estimate');
+
+  await admin('PATCH', `/people/${org.id}`, { role: 'reviewer' });
+  assert.equal((await org('GET', '/analytics')).status, 200);
+  await admin('PATCH', `/people/${org.id}`, { disabled: true });
+  assert.equal((await org('GET', '/analytics')).status, 401);
+  assert.equal((await client()('POST', '/assistant', { message: 'What is nisab?' })).data.source, 'guides');
 });

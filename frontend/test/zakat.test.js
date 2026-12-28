@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import {
   ASSET_TYPES, calculateZakat, metalValue, nisabThreshold, toAmount,
-} from '../src/lib/zakat.js';
+} from '../../shared/zakat.js';
 
 const prices = { goldPricePerGram: 1000, silverPricePerGram: 100 };
 

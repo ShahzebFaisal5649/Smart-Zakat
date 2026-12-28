@@ -7,3 +7,6 @@ build/
 *.log
 .vercel
 .env*.local
+.data/
+.env.*
+!.env.example

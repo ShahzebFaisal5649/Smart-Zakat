@@ -1,7 +1,7 @@
 {
-  "name": "frontend",
+  "name": "smart-zakat-web",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "start": "vite",
@@ -14,15 +14,11 @@
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/source-serif-4": "^5.3.2",
-    "axios": "^1.15.0",
-    "framer-motion": "^12.38.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.8.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.14.1",
-    "recharts": "^3.8.1",
     "three": "0.180.0"
   },
   "devDependencies": {
