@@ -10,6 +10,10 @@ router.post('/', protect, async (req, res) => {
   try {
     const { subject, description, category, priority } = req.body;
 
+    if (!String(subject || '').trim() || !String(description || '').trim()) {
+      return res.status(400).json({ message: 'Subject and description are required.' });
+    }
+
     const ticket = await Ticket.create({
       subject,
       description,
@@ -55,10 +59,13 @@ router.put('/:id', protect, admin, async (req, res) => {
   try {
     const { status, priority, assignedTo } = req.body;
 
+    const changes = Object.fromEntries(
+      Object.entries({ status, priority, assignedTo }).filter(([, v]) => v !== undefined)
+    );
     const ticket = await Ticket.findByIdAndUpdate(
       req.params.id,
-      { status, priority, assignedTo },
-      { new: true }
+      changes,
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!ticket) {
@@ -77,6 +84,7 @@ router.put('/:id', protect, admin, async (req, res) => {
 router.post('/:id/response', protect, admin, async (req, res) => {
   try {
     const { message } = req.body;
+    if (!String(message || '').trim()) return res.status(400).json({ message: 'A response message is required.' });
 
     const ticket = await Ticket.findById(req.params.id);
     if (!ticket) {

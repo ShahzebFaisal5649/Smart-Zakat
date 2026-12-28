@@ -2,36 +2,15 @@ const express = require('express');
 const router  = express.Router();
 const path    = require('path');
 const fs      = require('fs');
-const multer  = require('multer');
 const Media   = require('../models/Media');
 const { protect, admin } = require('../middleware/authMiddleware');
+const { createUpload } = require('../utils/upload');
 
-// ─── Multer: validated media upload ─────────────────────────────────────────
-const ALLOWED_MIME = [
-  'image/jpeg', 'image/png', 'image/webp', 'image/gif',
-  'video/mp4', 'video/webm', 'video/ogg'
-];
 const MAX_SIZE_MB = 50;
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    const dir = 'uploads/media/';
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    cb(null, dir);
-  },
-  filename: (req, file, cb) => {
-    const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
-    cb(null, `${Date.now()}-${safe}`);
-  }
-});
-
-const upload = multer({
-  storage,
-  limits: { fileSize: MAX_SIZE_MB * 1024 * 1024 },
-  fileFilter: (req, file, cb) => {
-    if (ALLOWED_MIME.includes(file.mimetype)) return cb(null, true);
-    cb(new Error('Only image (JPEG/PNG/WEBP/GIF) and video (MP4/WEBM/OGG) files are allowed.'));
-  }
+const upload = createUpload({
+  folder: 'media',
+  maxMb: MAX_SIZE_MB,
+  mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/ogg'],
 });
 
 // ─── @desc  Upload impact media ──────────────────────────────────────────────
@@ -72,7 +51,7 @@ router.get('/', async (req, res) => {
   try {
     const media = await Media.find()
       .populate('uploadedBy', 'name')
-      .populate('relatedApplication', 'name district')
+      .populate('relatedApplication', 'district')
       .sort({ createdAt: -1 });
     res.json(media);
   } catch (error) {

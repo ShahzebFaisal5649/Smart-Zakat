@@ -1,7 +1,6 @@
 const express  = require('express');
 const router   = express.Router();
 const jwt      = require('jsonwebtoken');
-const bcrypt   = require('bcryptjs');
 const User     = require('../models/User');
 const { protect, admin } = require('../middleware/authMiddleware');
 
@@ -13,7 +12,7 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, password, role, phone, location } = req.body;
 
-    if (!name || !email || !password)
+    if (![name, email, password].every((v) => typeof v === 'string' && v.trim()))
       return res.status(400).json({ message: 'Name, email, and password are required.' });
     if (password.length < 6)
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
@@ -44,7 +43,7 @@ router.post('/register', async (req, res) => {
     });
   } catch (error) {
     console.error('Register error:', error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -89,7 +88,7 @@ router.post('/register/admin', async (req, res) => {
     });
   } catch (error) {
     console.error('Admin register error:', error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -97,7 +96,7 @@ router.post('/register/admin', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    if (!email || !password)
+    if (typeof email !== 'string' || typeof password !== 'string' || !email || !password)
       return res.status(400).json({ message: 'Email and password are required.' });
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
@@ -112,7 +111,7 @@ router.post('/login', async (req, res) => {
     }
   } catch (error) {
     console.error('Login error:', error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -123,7 +122,7 @@ router.get('/profile', protect, async (req, res) => {
     if (!user) return res.status(404).json({ message: 'User not found.' });
     res.json(user);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -155,7 +154,7 @@ router.put('/profile', protect, async (req, res) => {
     });
   } catch (error) {
     console.error('Profile update error:', error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -176,7 +175,7 @@ router.delete('/admin', async (req, res) => {
     res.json({ message: `Admin account (${deleted.email}) has been deleted. You can now register a new admin.` });
   } catch (error) {
     console.error('Delete admin error:', error.message);
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -187,7 +186,7 @@ router.get('/admin/exists', async (req, res) => {
     const exists = await User.exists({ role: 'admin' });
     res.json({ exists: !!exists });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
@@ -203,7 +202,7 @@ router.get('/users', protect, admin, async (req, res) => {
     ]);
     res.json({ total, donors, ngos, admins });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: 'Something went wrong. Please try again.' });
   }
 });
 
