@@ -39,3 +39,12 @@ export async function openPrivateFile(path) {
   window.open(url, '_blank', 'noopener');
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+// An expired or deleted session sends the user back to the login page.
+axios.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+    localStorage.removeItem('user');
+    window.location.assign('/login');
+  }
+  return Promise.reject(error);
+});
