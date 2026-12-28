@@ -760,7 +760,7 @@ textarea { resize: vertical; min-height: 110px; }
 /* ─── APP SHELL ───────────────────────────────────────────────────────────── */
 .app-shell { display:flex; flex-direction:column; min-height:100vh; }
 .app-shell > main { flex:1; width:100%; min-width:0; }
-.page-loading { text-align:center; padding:6rem 1rem; color:var(--text-muted); }
+.page-loading { text-align:center; min-height:100vh; padding:6rem 1rem; color:var(--text-muted); }
 
 /* ─── POLISH ──────────────────────────────────────────────────────────────── */
 .card { box-shadow:var(--shadow-sm); }
