@@ -1,348 +1,121 @@
-# Smart Zakat — Management System
+# Smart Zakat
 
-> A full-stack MERN platform for Zakat calculation, collection, and distribution — built to connect donors, NGOs, and administrators through a transparent, Shari'ah-compliant workflow.
+A MERN app for working out Zakat, donating to a cause, following a donation until it is distributed, and reviewing requests for help. Built as a Final Year Project. It is a study project, not a registered charity or a payment service.
 
----
+![Home page](docs/screenshots/home.jpg)
 
-## Table of Contents
+## What it does
 
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [API Reference](#api-reference)
-- [Admin Setup](#admin-setup)
-- [Pages & Routes](#pages--routes)
-- [Design System](#design-system)
-
----
-
-## Overview
-
-Smart Zakat is a web-based Zakat management system that automates the process of Zakat calculation, donation collection, aid application, and fund distribution. The platform supports three user roles — **Donor**, **NGO**, and **Admin** — each with dedicated workflows.
-
-Key highlights:
-- Live Nisab calculation using real-time gold/silver prices
-- Stripe-powered online donation with anonymous giving option
-- AI chatbot (Google Gemini + Groq fallback) for Zakat & Fiqh Q&A
-- NGO registration and application tracking portal
-- Interactive appeal map powered by Leaflet
-- Admin dashboard with analytics, donation management, and application approvals
-
----
-
-## Features
-
-| Feature | Description |
+| Who | What they can do |
 |---|---|
-| Zakat Calculator | Live Nisab check with gold/silver API prices; calculates Zakat obligation |
-| Online Donations | Stripe Checkout with anonymous donation support; email receipts |
-| Aid Applications | Multi-step application form with document upload and status tracking |
-| NGO Portal | NGO registration, verification, and partnership management |
-| AI Chatbot | Gemini-powered Q&A for Zakat rules and Islamic finance questions |
-| Appeal Map | Leaflet map showing approved aid applications by location |
-| Admin Dashboard | Full CRUD — manage donations, applications, NGOs, tickets, media |
-| Analytics | Charts for donation trends, user growth, application stats |
-| Support Tickets | Users submit tickets; admin responds from dashboard |
-| Testimonials | Community feedback with star ratings |
-| Info Desk | FAQ accordion + downloadable Zakat guides |
-| Programs Page | 8 Zakat distribution programs with images and beneficiary stats |
+| Anyone | Use the Zakat calculator, donate as a guest, register an NGO, see the appeal map, read guides |
+| Donor | See a timeline for each donation (received, allocated, distributed) and download a PDF receipt |
+| Applicant | Submit a request with identity and supporting documents and follow its status |
+| Admin | Approve or reject requests and NGOs, move donations through the timeline, answer tickets, view charts |
 
----
+| Calculator | Donation timeline |
+|---|---|
+| ![Calculator](docs/screenshots/calculator.jpg) | ![Donation timeline](docs/screenshots/donation-timeline.jpg) |
 
-## Tech Stack
+| Admin analytics | Appeal map |
+|---|---|
+| ![Analytics](docs/screenshots/admin-analytics.jpg) | ![Appeal map](docs/screenshots/appeal-map.jpg) |
 
-### Frontend
-| Library | Version | Purpose |
-|---|---|---|
-| React | 19 | UI framework |
-| Vite | 8 | Build tool & dev server |
-| React Router DOM | 7 | Client-side routing |
-| Axios | 1.x | HTTP client |
-| Recharts | 3.x | Analytics charts |
-| Lucide React | 1.x | Icon library |
-| React Leaflet | 5.x | Interactive maps |
-| Framer Motion | 12.x | Animations |
+Screenshots use made-up sample data.
 
-### Backend
-| Library | Version | Purpose |
-|---|---|---|
-| Express | 5 | Web framework |
-| Mongoose | 9 | MongoDB ODM |
-| JSON Web Token | 9 | Authentication |
-| bcryptjs | 3 | Password hashing |
-| Stripe | 22 | Payment processing |
-| Nodemailer | 8 | Email receipts |
-| Multer | 2 | File/document uploads |
-| express-rate-limit | 8 | API rate limiting |
+## Calculator rules
 
-### Services
-- **MongoDB Atlas** — cloud database
-- **Stripe** — payment gateway (test mode)
-- **Google Gemini API** — AI chatbot primary
-- **Groq API** — AI chatbot fallback
-- **GoldAPI / MetalPriceAPI** — live Nisab prices
+- 2.5% of net zakatable wealth, once it has been held for one lunar year (hawl).
+- Nisab: 612.36 g of silver (52.5 tola, the default) or 87.48 g of gold (7.5 tola).
+- Counted: gold and silver by weight, cash, bank balances, trade stock, shares and funds, money owed to you, other zakatable wealth.
+- Deducted: debts due now and unpaid bills.
+- Not covered: crops, livestock and mines, which follow different rules.
 
----
+Scholars differ on points such as jewellery in regular use and long term debts. Treat the result as an estimate and ask a qualified scholar.
 
-## Project Structure
+## Run it locally
 
-```
-ZAKAT FYP/
-├── backend/
-│   ├── config/
-│   │   └── db.js                  # MongoDB connection
-│   ├── middleware/
-│   │   └── authMiddleware.js      # JWT protect + admin guard
-│   ├── models/
-│   │   ├── User.js
-│   │   ├── Donation.js
-│   │   ├── Application.js
-│   │   ├── NGO.js
-│   │   ├── Ticket.js
-│   │   ├── Testimonial.js
-│   │   └── Media.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   ├── donationRoutes.js
-│   │   ├── applicationRoutes.js
-│   │   ├── ngoRoutes.js
-│   │   ├── nisabRoutes.js
-│   │   ├── chatbotRoutes.js
-│   │   ├── ticketRoutes.js
-│   │   ├── testimonialRoutes.js
-│   │   └── mediaRoutes.js
-│   ├── uploads/                   # Uploaded documents (gitignored)
-│   ├── .env                       # Environment variables
-│   └── server.js                  # Express app entry point
-│
-└── frontend/
-    ├── public/
-    ├── src/
-    │   ├── assets/
-    │   │   └── logo.png           # Smart Zakat logo
-    │   ├── components/
-    │   │   ├── Navbar.jsx
-    │   │   └── Footer.jsx
-    │   ├── pages/
-    │   │   ├── Home.jsx
-    │   │   ├── AboutUs.jsx
-    │   │   ├── Programs.jsx
-    │   │   ├── InfoDesk.jsx
-    │   │   ├── Calculator.jsx
-    │   │   ├── Donation.jsx
-    │   │   ├── DonationSuccess.jsx
-    │   │   ├── Application.jsx
-    │   │   ├── MyApplications.jsx
-    │   │   ├── Login.jsx
-    │   │   ├── Register.jsx
-    │   │   ├── AdminDashboard.jsx
-    │   │   ├── AdminSetup.jsx
-    │   │   ├── Analytics.jsx
-    │   │   ├── NGORegister.jsx
-    │   │   ├── Chatbot.jsx
-    │   │   ├── Map.jsx
-    │   │   ├── Support.jsx
-    │   │   ├── Testimonials.jsx
-    │   │   └── DocumentUpload.jsx
-    │   ├── index.css              # Global design tokens + utility classes
-    │   └── main.jsx
-    └── package.json
-```
+Needs Node.js 22.12 or newer.
 
----
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm 9+
-- MongoDB Atlas account (or local MongoDB)
-
-### 1. Clone the repository
-
-```bash
-git clone <repo-url>
-cd "ZAKAT FYP"
-```
-
-### 2. Install backend dependencies
+### Quick demo, no accounts or keys
 
 ```bash
 cd backend
 npm install
+npm run demo        # in-memory database with sample data, API on port 5000
 ```
-
-### 3. Install frontend dependencies
 
 ```bash
-cd ../frontend
+cd frontend
 npm install
+npm run dev         # http://localhost:5173
 ```
 
-### 4. Configure environment variables
+| Demo account | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `DemoPass123` |
+| Donor | `donor@example.com` | `DemoPass123` |
 
-Copy the example below into `backend/.env` and fill in your values:
+The first install or demo run downloads a MongoDB binary, which can be several hundred megabytes. In demo mode payments are simulated, receipts are marked as demo, and no email or AI service is contacted. Data is lost when the server stops.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_atlas_uri
-JWT_SECRET=your_jwt_secret
-NODE_ENV=development
-EMAIL_USER=your_gmail_address
-EMAIL_PASS=your_gmail_app_password
-GEMINI_API_KEY=your_gemini_key
-GROQ_API_KEY=your_groq_key
-STRIPE_SECRET_KEY=sk_test_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-GOLD_API_KEY=your_goldapi_key
-METAL_API_KEY=your_metalpriceapi_key
-FRONTEND_URL=http://localhost:5173
-ADMIN_SECRET=your_admin_secret_passphrase
-```
+### With your own database
 
-### 5. Run the project
-
-**Backend** (port 5000):
 ```bash
 cd backend
+cp .env.example .env    # set MONGO_URI, JWT_SECRET, ADMIN_SECRET and FRONTEND_URL
 npm start
 ```
 
-**Frontend** (port 5173):
+Create the admin account at `/admin/setup` using your `ADMIN_SECRET`.
+
+Optional services, each switched on by its key in `.env`:
+
+| Feature | Variables | Without them |
+|---|---|---|
+| Card payments | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Payments are disabled (or simulated with `DEMO_PAYMENTS=true` outside production) |
+| Email | `EMAIL_USER`, `EMAIL_PASS` | No email is sent |
+| AI assistant | `GEMINI_API_KEY` or `GROQ_API_KEY` | The assistant says it is not configured |
+| Live metal prices | `GOLD_API_KEY` or `METAL_API_KEY` | Fixed estimates, clearly labelled. Update them in `backend/utils/nisab.js` |
+
+For Stripe, point a webhook for `checkout.session.completed` at `/api/donations/webhook`. A donation is recorded only when a signed event arrives.
+
+## Tests
+
 ```bash
-cd frontend
-npm run dev
+cd backend && npm test
+cd frontend && npm run lint && npm test && npm run build
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+The backend tests run the API against an in-memory MongoDB. The frontend tests cover the Zakat calculation. GitHub Actions runs both on every push and pull request.
 
----
+## Layout
 
-## Environment Variables
+```
+backend/    Express 5 and Mongoose API (app.js, routes/, models/, utils/, test/)
+frontend/   React 19 and Vite (src/pages, src/components, src/lib, test/)
+```
 
-| Variable | Required | Description |
-|---|---|---|
-| `MONGO_URI` | Yes | MongoDB Atlas connection string |
-| `JWT_SECRET` | Yes | Secret for signing JWT tokens |
-| `ADMIN_SECRET` | Yes | Passphrase to register/delete the admin account |
-| `STRIPE_SECRET_KEY` | Yes | Stripe secret key (use `sk_test_` for development) |
-| `STRIPE_WEBHOOK_SECRET` | Yes | Stripe webhook signing secret (`whsec_...`) |
-| `EMAIL_USER` | Yes | Gmail address for sending donation receipts |
-| `EMAIL_PASS` | Yes | Gmail App Password (not your login password) |
-| `GEMINI_API_KEY` | Yes | Google Gemini API key for AI chatbot |
-| `GROQ_API_KEY` | No | Groq API key (fallback if Gemini fails) |
-| `GOLD_API_KEY` | No | GoldAPI.io key for live Nisab gold price |
-| `METAL_API_KEY` | No | MetalPriceAPI key for live Nisab silver price |
-| `FRONTEND_URL` | Yes | Frontend origin for CORS (e.g. `http://localhost:5173`) |
+## API summary
 
----
+| Route | Purpose |
+|---|---|
+| `/api/auth` | Register, log in, profile, one-time admin setup |
+| `/api/donations` | Checkout, Stripe webhook, history, timeline, PDF receipts |
+| `/api/applications` | Aid requests, private documents, public map data |
+| `/api/ngos` | NGO registration and review |
+| `/api/stats` | Admin totals for the charts |
+| `/api/nisab` | Metal prices and nisab thresholds |
+| `/api/tickets`, `/api/testimonials`, `/api/media`, `/api/chatbot` | Support, feedback, gallery, assistant |
 
-## API Reference
+## Deploying
 
-### Auth — `/api/auth`
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/register` | Public | Register donor or NGO |
-| POST | `/register/admin` | Secret key | Create admin (one-time, requires `ADMIN_SECRET`) |
-| DELETE | `/admin` | Secret key | Delete existing admin (to replace) |
-| GET | `/admin/exists` | Public | Check if admin account exists |
-| POST | `/login` | Public | Login, returns JWT |
-| GET | `/profile` | JWT | Get current user profile |
-| PUT | `/profile` | JWT | Update profile / change password |
-| GET | `/users` | Admin | Get user counts by role |
+- Set `VITE_API_URL` to the API address when building the frontend, and `FRONTEND_URL` (comma separated list allowed) on the API so CORS accepts it.
+- Uploaded files are written to the server's disk. Serverless hosts and free tiers do not keep them, so use persistent storage or an object store before relying on uploads.
 
-### Donations — `/api/donations`
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/create-checkout-session` | JWT | Create Stripe Checkout session |
-| POST | `/webhook` | Stripe sig | Handle Stripe webhook events |
-| GET | `/` | Admin | List all donations (paginated) |
-| GET | `/my` | JWT | Current user's donations |
+## Known limits
 
-### Applications — `/api/applications`
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/` | JWT | Submit aid application |
-| GET | `/` | Admin | List all applications |
-| GET | `/my` | JWT | Current user's applications |
-| PUT | `/:id/status` | Admin | Approve / reject application |
-
-### NGOs — `/api/ngos`
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| POST | `/` | JWT | Register NGO |
-| GET | `/` | Admin | List all NGOs |
-| PUT | `/:id/status` | Admin | Approve / reject NGO |
-
-### Other Routes
-- `GET /api/nisab` — Live Nisab values (gold + silver prices)
-- `POST /api/chatbot` — AI chatbot message (rate limited: 10/min)
-- `GET/POST /api/tickets` — Support tickets
-- `GET/POST /api/testimonials` — Testimonials
-- `GET/POST /api/media` — Media/announcements (admin)
-
----
-
-## Admin Setup
-
-The admin account cannot be created through the public registration page. Use the dedicated setup page:
-
-1. Go to [http://localhost:5173/admin/setup](http://localhost:5173/admin/setup)
-2. Enter your name, email, password, and the `ADMIN_SECRET` value from `.env`
-3. Click **Create Admin Account**
-4. Login at [http://localhost:5173/login](http://localhost:5173/login)
-
-**To replace the admin:** Visit `/admin/setup` again — it shows a "Delete Existing Admin" panel where you can remove the current admin (requires `ADMIN_SECRET`) and immediately register a new one.
-
----
-
-## Pages & Routes
-
-| Route | Page | Access |
-|---|---|---|
-| `/` | Home | Public |
-| `/about` | About Us | Public |
-| `/programs` | Programs | Public |
-| `/info-desk` | Info Desk / FAQ | Public |
-| `/calculator` | Zakat Calculator | Public |
-| `/donation` | Make a Donation | Authenticated |
-| `/donation/success` | Donation Success | Authenticated |
-| `/application` | Apply for Aid | Authenticated |
-| `/my-applications` | My Applications | Authenticated |
-| `/ngo-register` | NGO Registration | Authenticated |
-| `/chatbot` | AI Assistant | Authenticated |
-| `/map` | Appeal Map | Public |
-| `/support` | Support Tickets | Authenticated |
-| `/testimonials` | Testimonials | Public |
-| `/login` | Login | Public |
-| `/register` | Register | Public |
-| `/admin` | Admin Dashboard | Admin only |
-| `/analytics` | Analytics | Admin only |
-| `/admin/setup` | Admin Setup | Public (secret-gated) |
-
----
-
-## Design System
-
-The UI follows a **Deep Green + Gold** palette extracted from the Smart Zakat logo.
-
-| Token | Value | Usage |
-|---|---|---|
-| `--primary` | `#062B1B` | Navbar, headings, section backgrounds |
-| `--primary-light` | `#0D3D28` | Hover states |
-| `--primary-dark` | `#031409` | Active / pressed states |
-| `--gold` | `#D4A827` | Accents, badges, CTA buttons |
-| `--gold-light` | `#E2BC4A` | Gold hover |
-| `--gold-dark` | `#A8821A` | Gold active |
-| `--bg` | `#F8F9FA` | Page background |
-| `--text` | `#1F2937` | Body text |
-| `--text-secondary` | `#4B5563` | Subtitles, captions |
-
-Fonts: **Poppins** (headings) + **Inter** (body) via Google Fonts.
-
----
-
-*Smart Zakat — Connecting generosity with accountability.*
+- Email addresses are not verified and there is no password reset.
+- The login token is kept in `localStorage`.
+- NGO registration is open and is not linked to a user account.
+- The admin gallery has no public page yet.
+- Programme descriptions on the site are illustrative.
