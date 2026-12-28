@@ -33,6 +33,12 @@ Screenshots use made-up sample data.
 
 Scholars differ on points such as jewellery in regular use and long term debts. Treat the result as an estimate and ask a qualified scholar.
 
+## Browser demo
+
+A front end built without `VITE_API_URL` runs as a clearly labelled demo: every `/api` call is answered in the browser from invented sample data kept in `localStorage`. You can sign in as the donor or the admin, donate (nothing is charged), download a demo receipt and move donations through the timeline. No files are uploaded, no email is sent, and the assistant gives a few prepared answers instead of AI. "Reset demo" starts again. `npm run dev` talks to the real API; set `VITE_DEMO=true` to try the demo there.
+
+The home and calculator pages draw your wealth as forty stacks of coins in 3D (three.js): the red rails mark nisab and, above it, one stack in forty steps out as Zakat. The calculator also keeps your Zakat date and exports a calendar reminder one lunar year on (354 days; moon sighting can differ).
+
 ## Run it locally
 
 Needs Node.js 22.12 or newer.
@@ -86,7 +92,7 @@ cd backend && npm test
 cd frontend && npm run lint && npm test && npm run build
 ```
 
-The backend tests run the API against an in-memory MongoDB. The frontend tests cover the Zakat calculation. GitHub Actions runs both on every push and pull request.
+The backend tests run the API against an in-memory MongoDB. The frontend tests cover the Zakat calculation, the lunar year reminder and the demo API. GitHub Actions runs both on every push and pull request.
 
 ## Layout
 
@@ -109,6 +115,8 @@ frontend/   React 19 and Vite (src/pages, src/components, src/lib, test/)
 
 ## Deploying
 
+- Demo only: import the repository into Vercel as it is. The root `vercel.json` builds `frontend/` and no environment variables are needed.
+- With the real API:
 - Set `VITE_API_URL` to the API address when building the frontend, and `FRONTEND_URL` (comma separated list allowed) on the API so CORS accepts it.
 - Uploaded files are written to the server's disk. Serverless hosts and free tiers do not keep them, so use persistent storage or an object store before relying on uploads.
 

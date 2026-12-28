@@ -1,7 +1,8 @@
+import PageHero from '../components/PageHero';
 import React, { useState, useEffect } from 'react';
 import {
   MessageSquare, Send, CheckCircle2, AlertCircle,
-  HelpCircle, Clock, Headphones
+  HelpCircle, Headphones
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -18,11 +19,6 @@ const PRIORITY_COLORS = {
   high:   { color:'#b45309', bg:'#ffedd5' },
   urgent: { color:'#b91c1c', bg:'#fee2e2' },
 };
-
-const INFO_TILES = [
-  { icon:<Clock size={20}/>,      title:'Track replies',  desc:'Admin responses appear below your tickets' },
-  { icon:<Headphones size={20}/>, title:'Login required', desc:'So replies reach the right person' },
-];
 
 const Support = () => {
   const [form,    setForm]    = useState({ subject:'', description:'', category:'general', priority:'medium' });
@@ -75,34 +71,9 @@ const Support = () => {
     <div className="animate-fade">
 
       {/* Header */}
-      <section style={{ background:'var(--primary)', padding:'3.5rem 0' }}>
-        <div className="container" style={{ maxWidth:680, textAlign:'center' }}>
-          <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-            <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Help &amp; Support</span>
-          </div>
-          <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Support Centre</h1>
-          <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Submit a ticket and follow the admin&apos;s replies here.
-          </p>
-        </div>
-      </section>
-
-      {/* Info tiles */}
-      <div style={{ background:'#fff', borderBottom:'1px solid var(--border)' }}>
-        <div className="container">
-          <div style={{ display:'flex', justifyContent:'center', gap:'0', flexWrap:'wrap' }}>
-            {INFO_TILES.map((t, i) => (
-              <div key={i} style={{ display:'flex', alignItems:'center', gap:'.75rem', padding:'1rem 1.75rem', borderRight: i < INFO_TILES.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ width:38, height:38, background:'rgba(11,61,46,.08)', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--primary)', flexShrink:0 }}>{t.icon}</div>
-                <div>
-                  <p style={{ margin:0, fontSize:'.78rem', fontWeight:700, color:'var(--text)' }}>{t.title}</p>
-                  <p style={{ margin:0, fontSize:'.75rem', color:'var(--text-muted)' }}>{t.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+      <PageHero eyebrow="Help" title="Support" maxWidth={680}>
+        Submit a ticket and follow the admin’s replies here. Sign in so that replies reach you.
+      </PageHero>
 
       {/* Form */}
       <section className="section" style={{ background:'var(--bg)' }}>
@@ -148,7 +119,7 @@ const Support = () => {
               {form.priority && (
                 <div style={{ margin:'1rem 0 0', display:'inline-flex', alignItems:'center', gap:'.4rem' }}>
                   <span style={{ fontSize:'.75rem', color:'var(--text-muted)' }}>Priority:</span>
-                  <span style={{ fontSize:'.75rem', fontWeight:700, padding:'.2rem .6rem', borderRadius:20, ...PRIORITY_COLORS[form.priority] }}>
+                  <span style={{ fontSize:'.75rem', fontWeight:700, padding:'.2rem .6rem', borderRadius:4, ...PRIORITY_COLORS[form.priority] }}>
                     {form.priority.charAt(0).toUpperCase()+form.priority.slice(1)}
                   </span>
                 </div>

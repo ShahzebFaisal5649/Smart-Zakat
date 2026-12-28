@@ -1,3 +1,4 @@
+import PageHero from '../components/PageHero';
 import React, { useState } from 'react';
 import {
   Building2, Mail, Phone, MapPin, FileText, Banknote,
@@ -59,17 +60,9 @@ const NGORegister = () => {
     <div className="animate-fade">
 
       {/* Header */}
-      <section style={{ background:'var(--primary)', padding:'3.5rem 0' }}>
-        <div className="container" style={{ maxWidth:660, textAlign:'center' }}>
-          <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-            <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Partner Portal</span>
-          </div>
-          <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>NGO Registration</h1>
-          <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Register your organisation to become a verified partner and receive Zakat fund disbursements.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Organisations" title="NGO registration" maxWidth={680}>
+        Send your organisation&apos;s details for the admin to review.
+      </PageHero>
 
       {/* Stepper */}
       <div style={{ background:'#fff', borderBottom:'1px solid var(--border)', padding:'1.25rem 0' }}>

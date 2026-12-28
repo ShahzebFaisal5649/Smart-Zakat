@@ -15,7 +15,7 @@ const upload = createUpload({
 
 // ─── @desc  Upload impact media ──────────────────────────────────────────────
 // ─── @route POST /api/media ──────────────────────────────────────────────────
-router.post('/', protect, admin, upload.single('media'), async (req, res) => {
+router.post('/', protect, admin, upload.single('media'), async (req, res, next) => {
   try {
     if (!req.file) return res.status(400).json({ message: 'A media file is required.' });
 
@@ -41,13 +41,13 @@ router.post('/', protect, admin, upload.single('media'), async (req, res) => {
     if (error.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({ message: `File too large. Maximum size is ${MAX_SIZE_MB}MB.` });
     }
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // ─── @desc  Get all media ─────────────────────────────────────────────────────
 // ─── @route GET /api/media ────────────────────────────────────────────────────
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
   try {
     const media = await Media.find()
       .populate('uploadedBy', 'name')
@@ -55,13 +55,13 @@ router.get('/', async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(media);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // ─── @desc  Delete media ──────────────────────────────────────────────────────
 // ─── @route DELETE /api/media/:id ────────────────────────────────────────────
-router.delete('/:id', protect, admin, async (req, res) => {
+router.delete('/:id', protect, admin, async (req, res, next) => {
   try {
     const media = await Media.findById(req.params.id);
     if (!media) return res.status(404).json({ message: 'Media not found.' });
@@ -76,7 +76,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
     res.json({ message: 'Media deleted successfully.' });
   } catch (error) {
     console.error('Media delete error:', error.message);
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 

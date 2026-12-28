@@ -1,3 +1,4 @@
+import PageHero from '../components/PageHero';
 import React from 'react';
 import { GraduationCap, HeartPulse, Home, Coins, Briefcase, Users, Droplets, Wheat } from 'lucide-react';
 
@@ -24,7 +25,7 @@ const PROGRAMS = [
     category: 'Housing',
     desc: 'Emergency shelter support, flood-relief housing reconstruction, and home repairs for earthquake and disaster-affected families.',
     coverage: 'Flood Zones',
-    img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=75&fit=crop',
+    img: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&q=75&fit=crop',
   },
   {
     icon: <Coins size={22}/>,
@@ -40,7 +41,7 @@ const PROGRAMS = [
     category: 'Skills',
     desc: 'Short-course technical and vocational training in IT, tailoring, welding, and plumbing to improve long-term employability.',
     coverage: 'Urban Centres',
-    img: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=600&q=75&fit=crop',
+    img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=75&fit=crop',
   },
   {
     icon: <Droplets size={22}/>,
@@ -48,7 +49,7 @@ const PROGRAMS = [
     category: 'Infrastructure',
     desc: 'Installation of hand pumps, water filtration plants, and sanitation facilities in drought-affected and underserved communities.',
     coverage: 'Sindh · Balochistan',
-    img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&q=75&fit=crop',
+    img: 'https://images.unsplash.com/photo-1538300342682-cf57afb97285?w=600&q=75&fit=crop',
   },
   {
     icon: <Wheat size={22}/>,
@@ -56,7 +57,7 @@ const PROGRAMS = [
     category: 'Nutrition',
     desc: 'Monthly ration distribution, Ramadan food packages, and agricultural support for subsistence farmers and daily-wage workers.',
     coverage: 'All Provinces',
-    img: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=600&q=75&fit=crop',
+    img: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=600&q=75&fit=crop',
   },
   {
     icon: <Users size={22}/>,
@@ -72,17 +73,9 @@ const Programs = () => (
   <div className="animate-fade">
 
     {/* Page Header */}
-    <section style={{ background:'var(--primary)', padding:'4rem 0 3.5rem' }}>
-      <div className="container" style={{ maxWidth:620, textAlign:'center' }}>
-        <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-          <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Zakat Distribution</span>
-        </div>
-        <h1 style={{ color:'#fff', marginBottom:'1rem', fontSize:'clamp(1.75rem,4vw,2.5rem)' }}>Our Programs</h1>
-        <p style={{ color:'rgba(255,255,255,.7)', fontSize:'1rem', lineHeight:1.8 }}>
-          Eight example programme areas for Zakat funds, covering education, healthcare, livelihood, and emergency relief.
-        </p>
-      </div>
-    </section>
+      <PageHero eyebrow="Zakat distribution" title="Programmes" maxWidth={1200}>
+        Eight example programme areas for Zakat funds, covering education, healthcare, livelihood and emergency relief.
+      </PageHero>
 
     {/* Programs Grid */}
     <section className="section" style={{ background:'var(--bg)' }}>
@@ -98,10 +91,10 @@ const Programs = () => (
                 <div style={{ position:'absolute', inset:0, background:'rgba(11,26,20,.45)' }}/>
                 {/* Category + icon overlay */}
                 <div style={{ position:'absolute', bottom:'.75rem', left:'.9rem', display:'flex', alignItems:'center', gap:'.5rem' }}>
-                  <div style={{ width:36, height:36, background:'rgba(11,61,46,.85)', borderRadius:9, display:'flex', alignItems:'center', justifyContent:'center', color:'#D4A827', border:'1.5px solid rgba(201,162,39,.3)' }}>
+                  <div style={{ width:36, height:36, background:'rgba(11,61,46,.85)', borderRadius:4, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--gold)', border:'1.5px solid rgba(201,162,39,.3)' }}>
                     {p.icon}
                   </div>
-                  <span style={{ fontSize:'.68rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'.8px', color:'#D4A827', background:'rgba(11,26,20,.7)', padding:'.15rem .55rem', borderRadius:5 }}>
+                  <span style={{ fontSize:'.68rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'.8px', color:'var(--gold)', background:'rgba(11,26,20,.7)', padding:'.15rem .55rem', borderRadius:4 }}>
                     {p.category}
                   </span>
                 </div>

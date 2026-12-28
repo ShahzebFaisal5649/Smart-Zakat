@@ -1,296 +1,185 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import {
-  ArrowRight, Heart, FileText, Calculator, Shield, Zap,
-  Globe, Star, CheckCircle2, Users, TrendingUp, MessageSquare,
-  MapPin, Building2, BookOpen
-} from 'lucide-react';
 import { formatPKR } from '../lib/api';
 import { calculateZakat } from '../lib/zakat';
+import LazyStacks from '../components/LazyStacks';
 
 const API = import.meta.env.VITE_API_URL || '';
 
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   Charity image slider — Unsplash CDN (stable, royalty-free)
-   Each slide: { url, caption (Ayat/Hadith), sub }
-───────────────────────────────────────────────────────────────────────────── */
+// A photograph beside each verse.
 const SLIDES = [
   {
-    url:     'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=1400&q=80&fit=crop',
+    url:     'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?w=1200&q=75&fit=crop',
+    alt:     'Cupped hands holding coins and a note reading make a change',
     ayat:    '"And establish prayer and give Zakat, and whatever good you put forward for yourselves — you will find it with Allah."',
-    source:  '— Surah Al-Baqarah 2:110',
+    source:  'Surah Al-Baqarah 2:110',
   },
   {
-    url:     'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1400&q=80&fit=crop',
+    url:     'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1200&q=75&fit=crop',
+    alt:     'Children smiling and waving',
     ayat:    '"The example of those who spend their wealth in the way of Allah is like a seed which grows seven spikes."',
-    source:  '— Surah Al-Baqarah 2:261',
+    source:  'Surah Al-Baqarah 2:261',
   },
   {
-    url:     'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=1400&q=80&fit=crop',
+    url:     'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=1200&q=75&fit=crop',
+    alt:     'A volunteer at a community event',
     ayat:    '"Zakat expenditures are only for the poor and the needy… as an obligation imposed by Allah."',
-    source:  '— Surah At-Tawbah 9:60',
+    source:  'Surah At-Tawbah 9:60',
   },
   {
-    url:     'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1400&q=80&fit=crop',
+    url:     'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?w=1200&q=75&fit=crop',
+    alt:     'Many hands held together',
     ayat:    '"Take from their wealth a charity by which you purify them and cause them increase."',
-    source:  '— Surah At-Tawbah 9:103',
+    source:  'Surah At-Tawbah 9:103',
   },
 ];
 
-const ImageSlider = () => {
+const Verses = () => {
   const [current, setCurrent] = useState(0);
-  const [paused,  setPaused]  = useState(false);
-  const timerRef = useRef(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
-    timerRef.current = setInterval(() => setCurrent(c => (c + 1) % SLIDES.length), 5000);
-    return () => clearInterval(timerRef.current);
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % SLIDES.length), 6000);
+    return () => clearInterval(timer);
   }, [paused]);
 
   return (
-    <section
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      style={{ position:'relative', height:420, overflow:'hidden' }}
-    >
-      {/* Images */}
-      {SLIDES.map((s, i) => (
-        <div key={i} style={{
-          position:'absolute', inset:0,
-          transition:'opacity .9s ease',
-          opacity: i === current ? 1 : 0,
-        }}>
-          <img src={s.url} alt="" loading="lazy"
-            style={{ width:'100%', height:'100%', objectFit:'cover', objectPosition:'center' }}/>
-          {/* Dark overlay */}
-          <div style={{ position:'absolute', inset:0, background:'rgba(11,26,20,.68)' }}/>
-        </div>
-      ))}
-
-      {/* Ayat text overlay */}
-      <div style={{ position:'relative', zIndex:2, height:'100%', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'0 1.5rem', textAlign:'center' }}>
-        <div style={{ maxWidth:680 }}>
-          <div style={{ width:40, height:3, background:'#D4A827', margin:'0 auto 1.5rem', borderRadius:2 }}/>
-          <p style={{ color:'rgba(255,255,255,.95)', fontSize:'clamp(1rem,2.5vw,1.3rem)', lineHeight:1.8, fontStyle:'italic', marginBottom:'1rem', fontWeight:400 }}>
-            {SLIDES[current].ayat}
-          </p>
-          <p style={{ color:'#D4A827', fontSize:'.85rem', fontWeight:700, letterSpacing:'.5px' }}>
-            {SLIDES[current].source}
-          </p>
-        </div>
-      </div>
-
-      {/* Dot indicators */}
-      <div style={{ position:'absolute', bottom:'1.25rem', left:'50%', transform:'translateX(-50%)', display:'flex', gap:'.45rem', zIndex:3 }}>
-        {SLIDES.map((_, i) => (
-          <button key={i} onClick={() => setCurrent(i)}
-            style={{ width: i === current ? 20 : 8, height:8, borderRadius:4, background: i === current ? '#D4A827' : 'rgba(255,255,255,.4)', border:'none', cursor:'pointer', padding:0, transition:'all .3s' }}/>
+    <section className="verse" aria-label="Verses on Zakat"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <div className="verse-photo">
+        {SLIDES.map((s, i) => (
+          <img key={s.url} src={s.url} loading="lazy" className={i === current ? 'on' : ''}
+            alt={i === current ? s.alt : ''} />
         ))}
+      </div>
+      <div className="verse-text">
+        <blockquote>
+          <p>{SLIDES[current].ayat}</p>
+          <cite>{SLIDES[current].source}</cite>
+        </blockquote>
+        <div className="verse-dots">
+          {SLIDES.map((s, i) => (
+            <button key={s.source} type="button" aria-label={`Show ${s.source}`}
+              aria-current={i === current} onClick={() => setCurrent(i)} />
+          ))}
+        </div>
       </div>
     </section>
   );
 };
 
+const SERVICES = [
+  { title: 'Calculator', to: '/calculator', desc: 'Gold or silver nisab, metals by weight, cash, stock, investments, receivables and deductions.' },
+  { title: 'Donation timeline', to: '/my-donations', desc: 'Each donation shows when it was received, allocated and distributed, with a PDF receipt.' },
+  { title: 'Appeal map', to: '/map', desc: 'Approved requests for help plotted by district, without names or contact details.' },
+  { title: 'Apply for aid', to: '/application', desc: 'Send a request with supporting documents. An admin reviews it and you can follow its status.' },
+  { title: 'NGO registration', to: '/ngo-register', desc: 'Organisations send their details and the admin reviews each one.' },
+  { title: 'Assistant', to: '/chatbot', desc: 'An optional AI assistant for general questions. Confirm rulings with a scholar.' },
+];
+
+const STEPS = [
+  { title: 'Calculate', desc: 'Estimate your Zakat against the current nisab threshold.' },
+  { title: 'Donate', desc: 'Choose a cause and pay by card through Stripe Checkout.' },
+  { title: 'Track', desc: 'Follow the donation on its timeline and download the receipt.' },
+];
+
 const Home = () => {
   const [testimonials, setTestimonials] = useState([]);
-
   const [nisab, setNisab] = useState(null);
+  const [wealth, setWealth] = useState(800000);
 
   useEffect(() => {
-    axios.get(`${API}/api/nisab`).then(r => setNisab(r.data)).catch(() => {});
-    axios.get(`${API}/api/testimonials`)
-      .then(r => setTestimonials(r.data.slice(0, 3)))
-      .catch(() => {});
+    axios.get(`${API}/api/nisab`).then((r) => setNisab(r.data)).catch(() => {});
+    axios.get(`${API}/api/testimonials`).then((r) => setTestimonials(r.data.slice(0, 3))).catch(() => {});
   }, []);
 
-  const features = [
-    { icon: <Calculator size={24}/>, title:'Zakat Calculator', desc:'Gold or silver nisab, metals by weight, cash, stock, investments, receivables and deductions.' },
-    { icon: <Shield size={24}/>, title:'Donation Timeline', desc:'Each donation shows when it was received, allocated and distributed.' },
-    { icon: <MessageSquare size={24}/>, title:'AI Fiqh Assistant', desc:'An optional AI assistant for general Zakat questions. Confirm rulings with a scholar.' },
-    { icon: <MapPin size={24}/>, title:'Geospatial Appeals', desc:'Approved aid applications plotted on a live map. See exactly where Zakat is going in your community.' },
-    { icon: <Building2 size={24}/>, title:'NGO Portal', desc:'Organisations register with their details and the admin reviews each request.' },
-    { icon: <Zap size={24}/>, title:'PDF Receipts', desc:'Card donations through Stripe Checkout, with a PDF receipt for every donation.' },
-  ];
-
-  const howItWorks = [
-    { step:'01', title:'Calculate', desc:'Use the calculator to estimate your Zakat against the current nisab threshold.' },
-    { step:'02', title:'Donate',    desc:'Choose a cause and pay by card through Stripe Checkout.' },
-    { step:'03', title:'Track',     desc:'Follow your donation on its timeline and download the receipt.' },
-  ];
+  const threshold = nisab?.silverNisabThreshold || 0;
+  const zakat = threshold ? calculateZakat({ assets: { cash: wealth }, nisab: threshold }).zakat : 0;
 
   return (
     <div>
-
-      {/* ── HERO ─────────────────────────────────────────────────────────── */}
-      <section className="hero-section">
-        <div className="container hero-content">
-          <div className="hero-copy animate-slide-left">
-            <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1.25rem' }}>
-              <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Calculate · Donate · Track</span>
-            </div>
-            <h1>Smart Zakat Management for the Modern Ummah</h1>
-            <p>Work out what you owe, donate to a cause and follow your donation until it is distributed.</p>
+      <section className="hero">
+        <div className="container hero-grid">
+          <div>
+            <h1>Know what you owe. See where it goes.</h1>
+            <p className="lede">Work out your Zakat, give it to a cause and follow the donation until it is distributed.</p>
             <div className="hero-actions">
-              <Link to="/donation" className="btn btn-gold btn-lg">
-                <Heart size={18}/> Donate Zakat <ArrowRight size={18}/>
-              </Link>
-              <Link to="/application" className="btn btn-lg" style={{ background:'rgba(255,255,255,.08)', color:'rgba(255,255,255,.9)', border:'1.5px solid rgba(255,255,255,.2)' }}>
-                <FileText size={18}/> Apply for Aid
-              </Link>
+              <Link to="/calculator" className="btn btn-primary btn-lg">Calculate my Zakat</Link>
+              <Link to="/donation" className="btn btn-outline btn-lg">Donate</Link>
+              <Link to="/application" className="btn btn-ghost btn-lg">Apply for aid</Link>
             </div>
           </div>
 
-          <div className="hero-visual animate-slide-right">
-            <div className="hero-panel" style={{ animation:'float 5s ease-in-out infinite', width:'100%', maxWidth:400 }}>
-              <div style={{ display:'flex', alignItems:'center', gap:'.75rem', marginBottom:'1.25rem' }}>
-                <div style={{ width:44, height:44, background:'rgba(11,61,46,.08)', borderRadius:12, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                  <CheckCircle2 size={22} color="var(--primary)"/>
-                </div>
-                <div>
-                  <div style={{ fontWeight:700, fontSize:'.95rem', color:'var(--primary)' }}>Worked example</div>
-                  <div style={{ fontSize:'.8rem', color:'var(--text-muted)' }}>How 2.5% is applied</div>
-                </div>
+          <div className="hero-tool">
+            <label htmlFor="try-wealth">Try an amount of net wealth <output htmlFor="try-wealth">{formatPKR(wealth)}</output></label>
+            <input id="try-wealth" type="range" min="0" max="3000000" step="10000" value={wealth}
+              onChange={(e) => setWealth(Number(e.target.value))} />
+            <LazyStacks wealth={wealth} nisab={threshold} />
+            <dl>
+              <div>
+                <dt>{nisab?.estimated ? 'Silver nisab (estimate)' : 'Silver nisab today'}</dt>
+                <dd>{nisab ? formatPKR(threshold) : 'Not available'}</dd>
               </div>
-
-              {[
-                { label: nisab?.estimated ? 'Silver nisab (estimate)' : 'Silver nisab today', val: nisab ? formatPKR(nisab.silverNisabThreshold) : '...' },
-                { label:'Example net wealth', val: formatPKR(500000) },
-                { label:'Zakat due (2.5%)', val: formatPKR(calculateZakat({ assets:{ cash:500000 }, nisab: 1 }).zakat), highlight:true },
-              ].map(row => (
-                <div key={row.label} style={{
-                  display:'flex', justifyContent:'space-between',
-                  padding:'.65rem 0',
-                  borderBottom:'1px solid var(--border)',
-                }}>
-                  <span style={{ fontSize:'.85rem', color:'var(--text-muted)' }}>{row.label}</span>
-                  <span style={{ fontSize:'.9rem', fontWeight:700, color: row.highlight ? 'var(--gold-dark)' : 'var(--primary)' }}>{row.val}</span>
-                </div>
-              ))}
-
-              <Link to="/calculator" className="btn btn-primary btn-block" style={{ marginTop:'1.25rem' }}>
-                <Calculator size={16}/> Calculate My Zakat
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CHARITY IMAGE SLIDER ─────────────────────────────────────────── */}
-      <ImageSlider/>
-
-      {/* ── STATS ────────────────────────────────────────────────────────── */}
-      <section style={{ background:'#fff', borderBottom:'1px solid var(--border)', padding:'3rem 0' }}>
-        <div className="container">
-          <div className="facts">
-            {[['2.5%', 'Zakat rate on net wealth'], ['87.48 g', 'Gold nisab (7.5 tola)'], ['612.36 g', 'Silver nisab (52.5 tola)'], ['3 stages', 'Received, allocated, distributed']].map(([value, label]) => (
-              <div key={label}><strong>{value}</strong><span>{label}</span></div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── FEATURES ─────────────────────────────────────────────────────── */}
-      <section className="section" style={{ background:'var(--bg)' }}>
-        <div className="container">
-          <div style={{ textAlign:'center', marginBottom:'3rem' }}>
-            <div className="section-eyebrow">Platform Features</div>
-            <h2 style={{ marginBottom:'.75rem' }}>Everything You Need, Nothing You Don't</h2>
-            <p style={{ maxWidth:540, margin:'0 auto' }}>A complete Zakat management ecosystem built on modern technology and Islamic principles.</p>
-          </div>
-          <div className="grid grid-3">
-            {features.map((f, i) => (
-              <div key={i} className="feature-card animate-fade" style={{ animationDelay:`${i*0.08}s` }}>
-                <div className="feature-card-icon">{f.icon}</div>
-                <h4 style={{ fontSize:'1.05rem', marginBottom:'.6rem', color:'var(--text)' }}>{f.title}</h4>
-                <p style={{ fontSize:'.875rem', lineHeight:1.7, color:'var(--text-secondary)', margin:0 }}>{f.desc}</p>
+              <div>
+                <dt>Zakat due (2.5%)</dt>
+                <dd>{formatPKR(zakat)}</dd>
               </div>
-            ))}
+            </dl>
           </div>
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ─────────────────────────────────────────────────── */}
-      <section className="section" style={{ background:'var(--primary)' }}>
+      <Verses />
+
+      <div className="container">
+        <div className="figures">
+          {[['2.5%', 'Zakat rate on net wealth'], ['87.48 g', 'Gold nisab (7.5 tola)'], ['612.36 g', 'Silver nisab (52.5 tola)'], ['1 lunar year', 'How long wealth is held first']].map(([value, label]) => (
+            <div key={label}><strong>{value}</strong><span>{label}</span></div>
+          ))}
+        </div>
+      </div>
+
+      <section className="section">
+        <div className="container section-split">
+          <div>
+            <h2>What you can do here</h2>
+          </div>
+          <dl className="ruled-list">
+            {SERVICES.map((s) => (
+              <div key={s.title}><dt><Link to={s.to}>{s.title}</Link></dt><dd>{s.desc}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="band">
         <div className="container">
-          <div style={{ textAlign:'center', marginBottom:'3rem' }}>
-            <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'.75rem' }}>
-              <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Simple Process</span>
-            </div>
-            <h2 style={{ color:'#fff', marginBottom:'.75rem' }}>How Smart Zakat Works</h2>
-            <p style={{ color:'rgba(255,255,255,.65)', maxWidth:480, margin:'0 auto' }}>Three simple steps to fulfil your Zakat obligation the right way.</p>
-          </div>
-          <div className="grid grid-3">
-            {howItWorks.map((step, i) => (
-              <div key={i} style={{
-                background:'rgba(255,255,255,.05)',
-                border:'1px solid rgba(255,255,255,.1)',
-                borderRadius:16, padding:'2rem',
-                textAlign:'center',
-                animation:`fadeIn .6s ease ${i*0.15}s both`
-              }}>
-                <div style={{ fontSize:'3.5rem', fontWeight:800, color:'rgba(201,162,39,.25)', fontFamily:'Poppins,sans-serif', lineHeight:1, marginBottom:'.75rem' }}>{step.step}</div>
-                <h4 style={{ color:'#fff', fontSize:'1.15rem', marginBottom:'.6rem' }}>{step.title}</h4>
-                <p style={{ color:'rgba(255,255,255,.6)', fontSize:'.875rem', lineHeight:1.7, margin:0 }}>{step.desc}</p>
-              </div>
-            ))}
-          </div>
-          <div style={{ textAlign:'center', marginTop:'2.5rem', display:'flex', justifyContent:'center', gap:'1rem', flexWrap:'wrap' }}>
-            <Link to="/calculator" className="btn btn-gold btn-lg"><Calculator size={18}/> Start Calculating</Link>
-            <Link to="/about" className="btn btn-lg" style={{ background:'rgba(255,255,255,.08)', color:'rgba(255,255,255,.85)', border:'1.5px solid rgba(255,255,255,.2)' }}>Learn More</Link>
-          </div>
+          <h2>How a donation moves</h2>
+          <ol className="steps">
+            {STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.desc}</p></li>)}
+          </ol>
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ─────────────────────────────────────────────────── */}
       {testimonials.length > 0 && (
-        <section className="section" style={{ background:'#fff' }}>
+        <section className="section">
           <div className="container">
-            <div style={{ textAlign:'center', marginBottom:'3rem' }}>
-              <div className="section-eyebrow">Community</div>
-              <h2>What Our Community Says</h2>
-            </div>
-            <div className="grid grid-3">
-              {testimonials.map((t, i) => (
-                <div key={t._id} className="card animate-fade" style={{ animationDelay:`${i*0.1}s` }}>
-                  <div style={{ display:'flex', gap:'.2rem', marginBottom:'.75rem' }}>
-                    {[1,2,3,4,5].map(s => (
-                      <Star key={s} size={16} fill={s<=t.rating?'#D4A827':'none'} color={s<=t.rating?'#D4A827':'#d1d5db'}/>
-                    ))}
-                  </div>
-                  <p style={{ fontSize:'.9rem', fontStyle:'italic', marginBottom:'1rem', color:'var(--text-secondary)' }}>"{t.message}"</p>
-                  <div style={{ display:'flex', alignItems:'center', gap:'.6rem' }}>
-                    <div style={{ width:36, height:36, background:'var(--primary)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:700, fontSize:'.9rem' }}>
-                      {t.name?.charAt(0).toUpperCase()}
-                    </div>
-                    <span style={{ fontWeight:600, fontSize:'.875rem', color:'var(--text)' }}>{t.name}</span>
-                  </div>
-                </div>
+            <h2 style={{ marginBottom: '2rem' }}>From people who use it</h2>
+            <div className="quotes">
+              {testimonials.map((t) => (
+                <figure key={t._id}>
+                  <blockquote>{t.message}</blockquote>
+                  <figcaption>{t.name}, rated {t.rating} out of 5</figcaption>
+                </figure>
               ))}
             </div>
-            <div style={{ textAlign:'center', marginTop:'2rem' }}>
-              <Link to="/testimonials" className="btn btn-outline">View All Testimonials</Link>
-            </div>
+            <Link to="/testimonials" className="btn btn-outline" style={{ marginTop: '2rem' }}>All feedback</Link>
           </div>
         </section>
       )}
-
-      {/* ── CTA ──────────────────────────────────────────────────────────── */}
-      <section style={{ background:'var(--bg)', borderTop:'1px solid var(--border)', padding:'4rem 0' }}>
-        <div className="container" style={{ textAlign:'center' }}>
-          <span className="gold-bar" style={{ margin:'0 auto 1.25rem' }}/>
-          <h2 style={{ marginBottom:'1rem' }}>Ready to Fulfil Your Zakat?</h2>
-          <p style={{ maxWidth:480, margin:'0 auto 2rem', color:'var(--text-secondary)' }}>
-            Start with the calculator, then donate and follow the timeline.
-          </p>
-          <div style={{ display:'flex', justifyContent:'center', gap:'1rem', flexWrap:'wrap' }}>
-            <Link to="/donation"   className="btn btn-primary btn-lg"><Heart size={18}/> Donate Now</Link>
-            <Link to="/calculator" className="btn btn-outline btn-lg"><Calculator size={18}/> Calculate Zakat</Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

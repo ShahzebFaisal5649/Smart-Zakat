@@ -26,7 +26,7 @@ const MyDonations = () => {
 
   return (
     <div className="animate-fade">
-      <PageHero eyebrow="Your giving" title="My Donations">
+      <PageHero eyebrow="Your giving" title="My Donations" maxWidth={860}>
         Follow each donation from the day it is received until it is distributed.
       </PageHero>
       <section className="section">

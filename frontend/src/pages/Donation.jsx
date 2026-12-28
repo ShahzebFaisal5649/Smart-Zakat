@@ -1,3 +1,4 @@
+import PageHero from '../components/PageHero';
 import React, { useState, useEffect } from 'react';
 import {
   Heart, CreditCard, Calculator, ArrowRight, CheckCircle2,
@@ -67,17 +68,9 @@ const Donation = () => {
     <div className="animate-fade">
 
       {/* Header */}
-      <section style={{ background:'var(--primary)', padding:'3.5rem 0' }}>
-        <div className="container" style={{ maxWidth:640, textAlign:'center' }}>
-          <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-            <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Secure Checkout</span>
-          </div>
-          <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Fulfil Your Zakat Obligation</h1>
-          <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Choose a cause and an amount. Log in first if you want to track the donation.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Checkout" title="Give your Zakat" maxWidth={960}>
+        Choose a cause and an amount. Log in first if you want to follow the donation.
+      </PageHero>
 
       {/* Body */}
       <section className="section" style={{ background:'var(--bg)' }}>
@@ -126,7 +119,7 @@ const Donation = () => {
                       {QUICK_AMOUNTS.map(a => (
                         <button key={a} type="button" onClick={() => setAmount(String(a))}
                           style={{
-                            padding:'.35rem .85rem', borderRadius:20, fontSize:'.78rem', fontWeight:600, cursor:'pointer', border:'1.5px solid',
+                            padding:'.35rem .85rem', borderRadius:4, fontSize:'.78rem', fontWeight:600, cursor:'pointer', border:'1.5px solid',
                             borderColor: amount===String(a) ? 'var(--primary)' : 'var(--border)',
                             background:  amount===String(a) ? 'rgba(11,61,46,.06)' : '#fff',
                             color:       amount===String(a) ? 'var(--primary)' : 'var(--text-secondary)',
@@ -169,9 +162,9 @@ const Donation = () => {
                   </div>
 
                   {/* Anonymous toggle */}
-                  <div style={{ display:'flex', alignItems:'center', gap:'.75rem', padding:'.85rem 1rem', background: isAnonymous ? 'rgba(201,162,39,.08)' : 'var(--bg)', border:`1.5px solid ${isAnonymous ? '#D4A827' : 'var(--border)'}`, borderRadius:10, marginBottom:'1.25rem', cursor:'pointer', transition:'all .15s' }}
+                  <div style={{ display:'flex', alignItems:'center', gap:'.75rem', padding:'.85rem 1rem', background: isAnonymous ? 'rgba(201,162,39,.08)' : 'var(--bg)', border:`1.5px solid ${isAnonymous ? 'var(--gold)' : 'var(--border)'}`, borderRadius:4, marginBottom:'1.25rem', cursor:'pointer', transition:'all .15s' }}
                     onClick={() => setIsAnonymous(p => !p)}>
-                    <div style={{ width:20, height:20, borderRadius:5, border:`2px solid ${isAnonymous ? '#D4A827' : 'var(--border)'}`, background: isAnonymous ? '#D4A827' : '#fff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .15s' }}>
+                    <div style={{ width:20, height:20, borderRadius:4, border:`2px solid ${isAnonymous ? 'var(--gold)' : 'var(--border)'}`, background: isAnonymous ? 'var(--gold)' : '#fff', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, transition:'all .15s' }}>
                       {isAnonymous && <CheckCircle2 size={13} color="#fff" strokeWidth={3}/>}
                     </div>
                     <div>
@@ -181,7 +174,7 @@ const Donation = () => {
                   </div>
 
                   {/* Order summary */}
-                  <div style={{ background:'var(--bg)', border:'1.5px solid var(--border)', borderRadius:12, padding:'1.25rem', marginBottom:'1.5rem' }}>
+                  <div style={{ background:'var(--bg)', border:'1.5px solid var(--border)', borderRadius:4, padding:'1.25rem', marginBottom:'1.5rem' }}>
                     <p style={{ fontSize:'.75rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'.8px', color:'var(--text-muted)', marginBottom:'.75rem' }}>Order Summary</p>
                     <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'.5rem', fontSize:'.875rem' }}>
                       <span style={{ color:'var(--text-secondary)' }}>Cause</span>
@@ -194,7 +187,7 @@ const Donation = () => {
                   </div>
 
                   {/* Payment method badge */}
-                  <div style={{ display:'flex', alignItems:'center', gap:'.75rem', padding:'.85rem 1rem', background:'rgba(11,61,46,.04)', border:'1.5px solid var(--primary)', borderRadius:10, marginBottom:'1.5rem' }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:'.75rem', padding:'.85rem 1rem', background:'rgba(11,61,46,.04)', border:'1.5px solid var(--primary)', borderRadius:4, marginBottom:'1.5rem' }}>
                     <CreditCard size={18} color="var(--primary)"/>
                     <div>
                       <p style={{ margin:0, fontSize:'.82rem', fontWeight:700, color:'var(--primary)' }}>Stripe Secure Checkout</p>
@@ -241,7 +234,7 @@ const Donation = () => {
                 <div style={{ display:'flex', flexDirection:'column', gap:'.75rem' }}>
                   {WHY.map((w, i) => (
                     <div key={i} style={{ display:'flex', alignItems:'center', gap:'.65rem' }}>
-                      <div style={{ width:32, height:32, background:'rgba(11,61,46,.08)', borderRadius:8, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--primary)', flexShrink:0 }}>{w.icon}</div>
+                      <div style={{ width:32, height:32, background:'rgba(11,61,46,.08)', borderRadius:4, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--primary)', flexShrink:0 }}>{w.icon}</div>
                       <span style={{ fontSize:'.82rem', color:'var(--text-secondary)' }}>{w.text}</span>
                     </div>
                   ))}

@@ -6,7 +6,7 @@ const { protect, admin } = require('../middleware/authMiddleware');
 // @desc    Create a support ticket
 // @route   POST /api/tickets
 // @access  Private
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, async (req, res, next) => {
   try {
     const { subject, description, category, priority } = req.body;
 
@@ -24,38 +24,38 @@ router.post('/', protect, async (req, res) => {
 
     res.status(201).json(ticket);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Get user's tickets
 // @route   GET /api/tickets/my
 // @access  Private
-router.get('/my', protect, async (req, res) => {
+router.get('/my', protect, async (req, res, next) => {
   try {
     const tickets = await Ticket.find({ submittedBy: req.user._id }).sort({ createdAt: -1 });
     res.json(tickets);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Get all tickets (admin)
 // @route   GET /api/tickets
 // @access  Private/Admin
-router.get('/', protect, admin, async (req, res) => {
+router.get('/', protect, admin, async (req, res, next) => {
   try {
     const tickets = await Ticket.find().populate('submittedBy', 'name email').sort({ createdAt: -1 });
     res.json(tickets);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Update ticket status
 // @route   PUT /api/tickets/:id
 // @access  Private/Admin
-router.put('/:id', protect, admin, async (req, res) => {
+router.put('/:id', protect, admin, async (req, res, next) => {
   try {
     const { status, priority, assignedTo } = req.body;
 
@@ -74,14 +74,14 @@ router.put('/:id', protect, admin, async (req, res) => {
 
     res.json(ticket);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Add response to ticket
 // @route   POST /api/tickets/:id/response
 // @access  Private/Admin
-router.post('/:id/response', protect, admin, async (req, res) => {
+router.post('/:id/response', protect, admin, async (req, res, next) => {
   try {
     const { message } = req.body;
     if (!String(message || '').trim()) return res.status(400).json({ message: 'A response message is required.' });
@@ -99,7 +99,7 @@ router.post('/:id/response', protect, admin, async (req, res) => {
     await ticket.save();
     res.json(ticket);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 

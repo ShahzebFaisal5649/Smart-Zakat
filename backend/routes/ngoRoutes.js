@@ -8,7 +8,10 @@ const router = express.Router();
 const FIELDS = ['name', 'registrationNumber', 'email', 'phone', 'address', 'focusArea', 'description', 'requiredAmount'];
 
 router.post('/', async (req, res) => {
-  const data = Object.fromEntries(FIELDS.map((k) => [k, req.body[k]]));
+  const data = Object.fromEntries(FIELDS.map((k) => [k, req.body?.[k]]));
+  if (FIELDS.some((k) => typeof data[k] === 'object' && data[k] !== null)) {
+    return res.status(400).json({ message: 'Each field must be plain text or a number.' });
+  }
   if (await NGO.exists({ registrationNumber: String(data.registrationNumber || '') })) {
     return res.status(400).json({ message: 'An NGO with this registration number already exists.' });
   }

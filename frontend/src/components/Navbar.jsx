@@ -66,7 +66,7 @@ const Navbar = () => {
 
           {/* Brand */}
           <Link to="/" className="navbar-brand" onClick={closeMenus}>
-            <img src={logo} alt="Smart Zakat" style={{ width: 42, height: 42, objectFit: 'contain', borderRadius: 8 }} />
+            <img src={logo} alt="Smart Zakat" style={{ width: 42, height: 42, objectFit: 'contain', borderRadius:4 }} />
             <div>
               <span className="brand-name">Smart Zakat</span>
               <span className="brand-sub">Management System</span>

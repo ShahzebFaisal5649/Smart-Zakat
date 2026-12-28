@@ -8,6 +8,9 @@ const { allowedOrigins } = require('./utils/config');
 function createApp({ rateLimits = true } = {}) {
   const app = express();
   const origins = allowedOrigins();
+  // Hosts such as Render and Vercel sit behind one proxy. Without this every visitor
+  // shares the proxy's address, and one busy visitor rate limits all of them.
+  app.set('trust proxy', 1);
 
   app.use(cors({
     origin: (origin, callback) => {
@@ -55,7 +58,9 @@ function createApp({ rateLimits = true } = {}) {
     if (err.name === 'MulterError' || err.name === 'ValidationError') status = 400;
     if (err.name === 'CastError') status = 400;
     if (status >= 500) console.error('Unhandled error:', err.message);
-    res.status(status).json({ message: status >= 500 ? 'Internal server error' : err.message });
+    // Cast errors name the database model and field, which visitors do not need.
+    const message = err.name === 'CastError' ? 'Invalid id or value.' : err.message;
+    res.status(status).json({ message: status >= 500 ? 'Internal server error' : message });
   });
 
   return app;

@@ -1,7 +1,8 @@
+import PageHero from '../components/PageHero';
 import React, { useState } from 'react';
 import {
   HelpCircle, Download, ChevronDown, ChevronUp,
-  BookOpen, Search
+  BookOpen
 } from 'lucide-react';
 
 const FAQS = [
@@ -70,28 +71,13 @@ const InfoDesk = () => {
     <div className="animate-fade">
 
       {/* Header */}
-      <section style={{ background:'var(--primary)', padding:'4rem 0 3.5rem' }}>
-        <div className="container" style={{ maxWidth:680, textAlign:'center' }}>
-          <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-            <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Help Centre</span>
-          </div>
-          <h1 style={{ color:'#fff', marginBottom:'1rem', fontSize:'clamp(1.75rem,4vw,2.5rem)' }}>Information Desk</h1>
-          <p style={{ color:'rgba(255,255,255,.7)', fontSize:'1rem', lineHeight:1.8, marginBottom:'1.75rem' }}>
-            A guide and answers for every stage of your Zakat journey.
-          </p>
-          {/* Search */}
-          <div style={{ position:'relative', maxWidth:520, margin:'0 auto' }}>
-            <Search size={16} style={{ position:'absolute', left:'1rem', top:'50%', transform:'translateY(-50%)', color:'#9ca3af', pointerEvents:'none' }}/>
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search FAQs…"
-              style={{ width:'100%', padding:'.8rem 1rem .8rem 2.75rem', borderRadius:8, border:'1.5px solid rgba(255,255,255,.15)', background:'rgba(255,255,255,.08)', color:'#fff', fontSize:'.9rem', outline:'none' }}
-            />
-          </div>
-        </div>
-      </section>
+      <PageHero eyebrow="Help" title="Information desk" maxWidth={1200}>
+        A short guide and answers to common questions.
+      </PageHero>
+      <div className="container faq-search">
+        <label htmlFor="faq-search">Search the questions</label>
+        <input id="faq-search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="For example: nisab" />
+      </div>
 
       {/* Documents Section */}
       <section className="section" style={{ background:'var(--bg)' }}>
@@ -99,14 +85,14 @@ const InfoDesk = () => {
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1.75rem', flexWrap:'wrap', gap:'1rem' }}>
             <div>
               <div className="section-eyebrow" style={{ marginBottom:'.4rem' }}>Downloads</div>
-              <h2 style={{ margin:0 }}>Official Documents &amp; Forms</h2>
+              <h2 style={{ margin:0 }}>Guide to download</h2>
             </div>
             {/* Category filter */}
             <div style={{ display:'flex', gap:'.4rem', flexWrap:'wrap' }}>
               {CATEGORIES.map(c => (
                 <button key={c} onClick={() => setDocFilter(c)}
                   style={{
-                    padding:'.35rem .85rem', borderRadius:20, fontSize:'.78rem', fontWeight:600, cursor:'pointer', border:'1.5px solid',
+                    padding:'.35rem .85rem', borderRadius:4, fontSize:'.78rem', fontWeight:600, cursor:'pointer', border:'1.5px solid',
                     borderColor: docFilter===c ? 'var(--primary)' : 'var(--border)',
                     background:  docFilter===c ? 'var(--primary)' : '#fff',
                     color:       docFilter===c ? '#fff' : 'var(--text-secondary)',
@@ -124,8 +110,8 @@ const InfoDesk = () => {
                 <div style={{ padding:'1.5rem' }}>
                   {/* Category + icon row */}
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1rem' }}>
-                    <span style={{ fontSize:'.7rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'.8px', color:doc.color, background:`${doc.color}15`, padding:'.2rem .65rem', borderRadius:6 }}>{doc.category}</span>
-                    <div style={{ width:40, height:40, background:`${doc.color}12`, borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', color:doc.color }}>{doc.icon}</div>
+                    <span style={{ fontSize:'.7rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'.8px', color:doc.color, background:`${doc.color}15`, padding:'.2rem .65rem', borderRadius:4 }}>{doc.category}</span>
+                    <div style={{ width:40, height:40, background:`${doc.color}12`, borderRadius:4, display:'flex', alignItems:'center', justifyContent:'center', color:doc.color }}>{doc.icon}</div>
                   </div>
 
                   <h4 style={{ fontSize:'.95rem', marginBottom:'.5rem', color:'var(--text)' }}>{doc.title}</h4>
@@ -142,7 +128,7 @@ const InfoDesk = () => {
                       download={doc.title}
                       style={{
                         display:'inline-flex', alignItems:'center', gap:'.4rem',
-                        padding:'.4rem .9rem', borderRadius:7, fontSize:'.78rem', fontWeight:700,
+                        padding:'.4rem .9rem', borderRadius:4, fontSize:'.78rem', fontWeight:700,
                         background:'var(--primary)', color:'#fff', border:'none', cursor:'pointer', textDecoration:'none',
                         transition:'opacity .15s',
                       }}
@@ -181,7 +167,7 @@ const InfoDesk = () => {
             ) : filteredFaqs.map((faq, i) => {
               const isOpen = openFaq === i;
               return (
-                <div key={i} style={{ border:'1.5px solid', borderColor: isOpen ? 'var(--primary)' : 'var(--border)', borderRadius:12, overflow:'hidden', transition:'border-color .2s' }}>
+                <div key={i} style={{ border:'1.5px solid', borderColor: isOpen ? 'var(--primary)' : 'var(--border)', borderRadius:4, overflow:'hidden', transition:'border-color .2s' }}>
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : i)}
                     style={{

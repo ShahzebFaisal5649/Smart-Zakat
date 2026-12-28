@@ -1,7 +1,8 @@
+import PageHero from '../components/PageHero';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { authConfig, getUser } from '../lib/api';
+import { authConfig } from '../lib/api';
 import {
   ClipboardList, CheckCircle2, XCircle, Clock,
   AlertCircle, FileText, ArrowRight, User, Calendar,
@@ -21,8 +22,6 @@ const MyApplications = () => {
   const [apps,    setApps]    = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState('');
-
-  const user = getUser();
 
   useEffect(() => {
     axios.get(`${API}/api/applications/my`, authConfig())
@@ -47,24 +46,10 @@ const MyApplications = () => {
     <div className="animate-fade">
 
       {/* Page Header */}
-      <section style={{ background:'var(--primary)', padding:'3.5rem 0' }}>
-        <div className="container" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem' }}>
-          <div style={{ display:'flex', alignItems:'center', gap:'1.25rem' }}>
-            <div style={{ width:52, height:52, background:'rgba(201,162,39,.15)', borderRadius:14, display:'flex', alignItems:'center', justifyContent:'center' }}>
-              <ClipboardList size={26} color="#D4A827"/>
-            </div>
-            <div>
-              <h1 style={{ color:'#fff', margin:0, fontSize:'clamp(1.4rem,3vw,2rem)' }}>My Applications</h1>
-              <p style={{ color:'rgba(255,255,255,.65)', margin:0, fontSize:'.875rem' }}>
-                {user?.name?.split(' ')[0] ? `Welcome, ${user.name.split(' ')[0]}` : 'Track your Zakat aid requests'}
-              </p>
-            </div>
-          </div>
-          <button onClick={() => navigate('/application')} className="btn btn-gold">
-            <Plus size={16}/> New Application
-          </button>
-        </div>
-      </section>
+      <PageHero eyebrow="Your requests" title="My applications" maxWidth={900}
+        actions={<button onClick={() => navigate('/application')} className="btn btn-gold"><Plus size={16}/> New application</button>}>
+        Follow the status of each request for help.
+      </PageHero>
 
       {/* Stats bar */}
       {apps.length > 0 && (
@@ -97,7 +82,7 @@ const MyApplications = () => {
 
           {apps.length === 0 ? (
             <div className="card" style={{ textAlign:'center', padding:'4rem 2rem' }}>
-              <div style={{ width:72, height:72, background:'var(--bg)', border:'2px solid var(--border)', borderRadius:20, display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1.5rem' }}>
+              <div style={{ width:72, height:72, background:'var(--bg)', border:'2px solid var(--border)', borderRadius:4, display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 1.5rem' }}>
                 <ClipboardList size={32} color="var(--text-light)"/>
               </div>
               <h3 style={{ color:'var(--text)', marginBottom:'.6rem' }}>No Applications Yet</h3>
@@ -140,12 +125,12 @@ const MyApplications = () => {
 
                         {/* Status messages */}
                         {app.status === 'approved' && (
-                          <div style={{ background:'#f0fdf4', border:'1px solid #86efac', borderRadius:8, padding:'.65rem 1rem', fontSize:'.82rem', color:'#15803d' }}>
+                          <div style={{ background:'#f0fdf4', border:'1px solid #86efac', borderRadius:4, padding:'.65rem 1rem', fontSize:'.82rem', color:'#15803d' }}>
                             Your application has been approved. Our team will contact you shortly.
                           </div>
                         )}
                         {app.status === 'rejected' && app.adminComment && (
-                          <div style={{ background:'#fef2f2', border:'1px solid #fca5a5', borderRadius:8, padding:'.65rem 1rem', fontSize:'.82rem', color:'#b91c1c' }}>
+                          <div style={{ background:'#fef2f2', border:'1px solid #fca5a5', borderRadius:4, padding:'.65rem 1rem', fontSize:'.82rem', color:'#b91c1c' }}>
                             <strong>Feedback:</strong> {app.adminComment}
                           </div>
                         )}
@@ -155,7 +140,7 @@ const MyApplications = () => {
                       <div style={{
                         display:'inline-flex', alignItems:'center', gap:'.4rem',
                         background:s.bg, color:s.color, border:`1px solid ${s.border}`,
-                        padding:'.35rem .85rem', borderRadius:20, fontSize:'.78rem', fontWeight:700,
+                        padding:'.35rem .85rem', borderRadius:4, fontSize:'.78rem', fontWeight:700,
                         whiteSpace:'nowrap', alignSelf:'flex-start',
                       }}>
                         {s.icon} {s.label}

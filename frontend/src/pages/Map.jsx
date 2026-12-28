@@ -1,5 +1,6 @@
+import PageHero from '../components/PageHero';
 import React, { useState, useEffect } from 'react';
-import { MapPin, Loader, RefreshCw, Users } from 'lucide-react';
+import { MapPin, Loader, RefreshCw } from 'lucide-react';
 import axios from 'axios';
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L from 'leaflet';
@@ -14,6 +15,14 @@ const AppealMap = () => {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading]           = useState(true);
   const [error, setError]               = useState('');
+  const [scheme, setScheme]             = useState('');
+  const shown = scheme ? applications.filter((a) => a.scheme === scheme) : applications;
+  const districts = Object.entries(shown.reduce((acc, a) => {
+    acc[a.district] = acc[a.district] || { count: 0, amount: 0 };
+    acc[a.district].count += 1;
+    acc[a.district].amount += a.amountNeeded || 0;
+    return acc;
+  }, {})).sort((a, b) => b[1].amount - a[1].amount);
 
   const fetchApplications = async () => {
     setLoading(true);
@@ -49,26 +58,14 @@ const AppealMap = () => {
 
   return (
     <div className="animate-fade">
-      <section className="section" style={{ backgroundColor: 'var(--bg-secondary)', minHeight: '80vh' }}>
-        <div className="container" style={{ maxWidth: '1200px', margin: '0 auto' }}>
-
-          {/* Header */}
-          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <h1 style={{ color: 'var(--primary)', fontSize: '2.5rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.8rem' }}>
-              <MapPin size={36} /> Geospatial Appeal Map
-            </h1>
-            <p style={{ color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-              Approved Zakat appeals visualized across Pakistan. Each pin is an approved request. Names are not shown, to protect recipients&apos; privacy.
-            </p>
-            {applications.length > 0 && (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', backgroundColor: '#dcfce7', color: '#166534', padding: '0.3rem 0.8rem', borderRadius: '20px', fontSize: '0.85rem', fontWeight: 600 }}>
-                <Users size={14} /> {applications.length} approved appeal{applications.length !== 1 ? 's' : ''} on map
-              </span>
-            )}
-          </div>
+      <PageHero eyebrow="Approved requests" title="Appeal map" maxWidth={1200}>
+        Each pin is an approved request. Names are not shown, to protect the people asking.
+      </PageHero>
+      <section className="section">
+        <div className="container">
 
           {error && (
-            <div style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '1rem', borderRadius: '8px', marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ backgroundColor: '#fee2e2', color: '#991b1b', padding: '1rem', borderRadius:4, marginBottom: '1rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <span>{error}</span>
               <button onClick={fetchApplications} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#991b1b' }}>
                 <RefreshCw size={16} />
@@ -76,18 +73,29 @@ const AppealMap = () => {
             </div>
           )}
 
-          <div className="card" style={{ padding: '0', overflow: 'hidden', height: '600px' }}>
+          {applications.length > 0 && (
+            <div className="map-filter">
+              <label htmlFor="scheme">Show</label>
+              <select id="scheme" value={scheme} onChange={(e) => setScheme(e.target.value)}>
+                <option value="">All schemes</option>
+                {[...new Set(applications.map((a) => a.scheme))].sort().map((s) => <option key={s}>{s}</option>)}
+              </select>
+              <span>{shown.length} {shown.length === 1 ? 'appeal' : 'appeals'}</span>
+            </div>
+          )}
+
+          <div className="card map-frame">
             {applications.length > 0 ? (
               <MapContainer
                 center={[30.3753, 69.3451]}
-                zoom={6}
+                zoom={5}
                 style={{ height: '100%', width: '100%' }}
               >
                 <TileLayer
                   url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                   attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 />
-                {applications.map(app => (
+                {shown.map(app => (
                   <Marker
                     key={app._id}
                     position={[app.lat, app.lng]}
@@ -106,7 +114,7 @@ const AppealMap = () => {
                             Needs: PKR {app.amountNeeded.toLocaleString()}
                           </p>
                         )}
-                        <span style={{ display: 'inline-block', backgroundColor: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, marginTop: '4px' }}>
+                        <span style={{ display: 'inline-block', backgroundColor: '#dcfce7', color: '#166534', padding: '2px 8px', borderRadius:4, fontSize: '0.75rem', fontWeight: 600, marginTop: '4px' }}>
                           ✓ Approved
                         </span>
                       </div>
@@ -134,6 +142,20 @@ const AppealMap = () => {
               </div>
             )}
           </div>
+
+          {districts.length > 0 && (
+            <div className="table-scroll">
+              <table className="table">
+                <caption>Need by district</caption>
+                <thead><tr><th>District</th><th>Appeals</th><th>Amount needed</th></tr></thead>
+                <tbody>
+                  {districts.map(([name, d]) => (
+                    <tr key={name}><td>{name}</td><td>{d.count}</td><td>PKR {d.amount.toLocaleString('en-US')}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {applications.length === 0 && !error && (
             <p style={{ textAlign: 'center', marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>

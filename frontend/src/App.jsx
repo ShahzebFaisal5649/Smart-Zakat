@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
+import DemoBanner from './components/DemoBanner';
 
 // Everything except the landing page is loaded on demand (charts and maps are large).
 const AboutUs = lazy(() => import('./pages/AboutUs'));
@@ -40,6 +41,7 @@ function App() {
     <Router>
       <ScrollToTop />
       <div className="app-shell">
+        <DemoBanner />
         <Navbar />
         <main>
           <Suspense fallback={<p className="page-loading">Loading...</p>}>

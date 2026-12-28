@@ -33,13 +33,13 @@ const Message = ({ msg }) => {
       animation:'fadeIn .3s ease',
     }}>
       {!isUser && (
-        <div style={{ width:34,height:34,flexShrink:0,background:'var(--primary)',borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center' }}>
-          <Bot size={17} color="#D4A827"/>
+        <div style={{ width:34,height:34,flexShrink:0,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center' }}>
+          <Bot size={17} color="var(--gold)"/>
         </div>
       )}
       <div style={{
         maxWidth:'72%', padding:'.75rem 1rem',
-        borderRadius: isUser ? '16px 16px 3px 16px' : '16px 16px 16px 3px',
+        borderRadius: isUser ? 4 : 4,
         background: isUser ? 'var(--primary)' : '#fff',
         color: isUser ? '#fff' : 'var(--text)',
         border: isUser ? 'none' : '1px solid var(--border)',
@@ -50,7 +50,7 @@ const Message = ({ msg }) => {
         {msg.content}
       </div>
       {isUser && (
-        <div style={{ width:34,height:34,flexShrink:0,background:'rgba(11,61,46,.1)',borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center' }}>
+        <div style={{ width:34,height:34,flexShrink:0,background:'rgba(11,61,46,.1)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center' }}>
           <User size={17} color="var(--primary)"/>
         </div>
       )}
@@ -106,8 +106,8 @@ const Chatbot = () => {
       <div style={{ background:'#fff', borderBottom:'1px solid var(--border)', padding:'1rem 0' }}>
         <div className="container" style={{ display:'flex', alignItems:'center', justifyContent:'space-between', maxWidth:820 }}>
           <div style={{ display:'flex', alignItems:'center', gap:'.75rem' }}>
-            <div style={{ width:42,height:42,background:'var(--primary)',borderRadius:11,display:'flex',alignItems:'center',justifyContent:'center' }}>
-              <Bot size={20} color="#D4A827"/>
+            <div style={{ width:42,height:42,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center' }}>
+              <Bot size={20} color="var(--gold)"/>
             </div>
             <div>
               <h2 style={{ fontSize:'1rem', margin:0, color:'var(--primary)' }}>Zakat AI Assistant</h2>
@@ -129,8 +129,8 @@ const Chatbot = () => {
 
             {messages.length === 0 && (
               <div style={{ textAlign:'center', paddingTop:'2.5rem' }}>
-                <div style={{ width:68,height:68,background:'var(--primary)',borderRadius:18,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem' }}>
-                  <MessageSquare size={30} color="#D4A827"/>
+                <div style={{ width:68,height:68,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem' }}>
+                  <MessageSquare size={30} color="var(--gold)"/>
                 </div>
                 <h3 style={{ color:'var(--primary)', marginBottom:'.5rem' }}>Ask About Zakat</h3>
                 <p style={{ color:'var(--text-muted)', maxWidth:360, margin:'0 auto 1.75rem', fontSize:'.875rem' }}>
@@ -139,7 +139,7 @@ const Chatbot = () => {
                 <div style={{ display:'flex', flexWrap:'wrap', gap:'.5rem', justifyContent:'center', maxWidth:480, margin:'0 auto' }}>
                   {SUGGESTIONS.map(s => (
                     <button key={s} onClick={() => sendMessage(s)} style={{
-                      padding:'.45rem .95rem', borderRadius:20,
+                      padding:'.45rem .95rem', borderRadius:4,
                       border:'1.5px solid var(--border)', background:'#fff',
                       color:'var(--text-secondary)', fontSize:'.8rem', fontWeight:500,
                       cursor:'pointer', transition:'all .15s',
@@ -156,17 +156,17 @@ const Chatbot = () => {
 
             {loading && (
               <div style={{ display:'flex', gap:'.6rem', marginBottom:'1.1rem', alignItems:'flex-end' }}>
-                <div style={{ width:34,height:34,background:'var(--primary)',borderRadius:9,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
-                  <Bot size={17} color="#D4A827"/>
+                <div style={{ width:34,height:34,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0 }}>
+                  <Bot size={17} color="var(--gold)"/>
                 </div>
-                <div style={{ background:'#fff', border:'1px solid var(--border)', borderRadius:'16px 16px 16px 3px', padding:'.75rem 1rem', boxShadow:'var(--shadow-sm)' }}>
+                <div style={{ background:'#fff', border:'1px solid var(--border)', borderRadius:4, padding:'.75rem 1rem', boxShadow:'var(--shadow-sm)' }}>
                   <TypingDots/>
                 </div>
               </div>
             )}
 
             {error && (
-              <div style={{ background:'var(--error-bg)', border:'1px solid #fca5a5', borderRadius:10, padding:'.7rem 1rem', color:'var(--error)', fontSize:'.85rem', marginBottom:'1rem' }}>
+              <div style={{ background:'var(--error-bg)', border:'1px solid #fca5a5', borderRadius:4, padding:'.7rem 1rem', color:'var(--error)', fontSize:'.85rem', marginBottom:'1rem' }}>
                 {error}
               </div>
             )}
@@ -187,7 +187,7 @@ const Chatbot = () => {
                 disabled={loading}
                 style={{
                   flex:1, padding:'.75rem 1rem', border:'1.5px solid var(--border)',
-                  borderRadius:12, resize:'none', fontSize:'.875rem',
+                  borderRadius:4, resize:'none', fontSize:'.875rem',
                   fontFamily:'var(--font-sans)', color:'var(--text)',
                   minHeight:44, maxHeight:130, overflowY:'auto', lineHeight:1.6,
                 }}
@@ -195,7 +195,7 @@ const Chatbot = () => {
                 onBlur={e   => e.target.style.borderColor='var(--border)'}
               />
               <button onClick={() => sendMessage()} disabled={loading || !input.trim()} style={{
-                width:44,height:44,flexShrink:0,borderRadius:12,border:'none',
+                width:44,height:44,flexShrink:0,borderRadius:4,border:'none',
                 background:(!input.trim()||loading)?'var(--bg-muted)':'var(--primary)',
                 color:(!input.trim()||loading)?'var(--text-light)':'#fff',
                 cursor:(!input.trim()||loading)?'not-allowed':'pointer',

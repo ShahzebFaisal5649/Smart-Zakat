@@ -1,58 +1,45 @@
+import PageHero from '../components/PageHero';
 import React from 'react';
-import { Target, Eye, Shield, Users, Zap, Heart, Globe, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const pillars = [
-  { icon:<Target size={24}/>, title:'Our Mission', desc:'To digitise and democratise Zakat management in Pakistan — making it transparent, accessible, and Shari\'ah-compliant for every Muslim.' },
-  { icon:<Eye size={24}/>,    title:'Our Vision',  desc:'A world where no eligible Muslim misses their Zakat obligation and no deserving recipient goes without support due to systemic inefficiency.' },
-  { icon:<Shield size={24}/>, title:'Our Values',  desc:'Accountability, transparency, and Islamic integrity are the pillars on which every feature of Smart Zakat has been built.' },
+  { title:'Mission', desc:'Make Zakat in Pakistan easier to work out, give and follow.' },
+  { title:'Vision',  desc:'Donors can see where a gift is up to, and requests for help are reviewed in one place.' },
+  { title:'Values',  desc:'Say plainly what the system does, protect the people who ask for help, and defer rulings to scholars.' },
 ];
 
 const principles = [
-  'Real-time nisab calculation using live gold & silver prices',
-  'Stripe-secured donation processing with instant receipts',
-  'AI-powered Fiqh guidance grounded in Quran and Hadith',
-  'End-to-end application tracking for Zakat recipients',
-  'Verified NGO registration with admin approval workflow',
-  'Geospatial map showing approved aid distribution',
+  'Nisab from gold or silver prices, marked as estimates when no live price is available',
+  'Card payments through Stripe, with a PDF receipt',
+  'An optional AI assistant for general questions, not a source of rulings',
+  'A received, allocated and distributed timeline for each donation',
+  'NGO registrations reviewed by the admin',
+  'A map of approved requests by district, without names',
 ];
 
 const platform = [
-  { initial:'🛡', title:'Scholar Guidance',  desc:'This is a student project. Rulings it shows should be confirmed with a qualified scholar.' },
-  { initial:'⚡', title:'Technology',      desc:'MERN stack (MongoDB · Express · React · Node.js), Stripe payments, an optional AI assistant and precious metal price feeds.' },
-  { initial:'🌍', title:'Appeal Map',      desc:'Approved aid requests are shown by district on a map, without names.' },
+  { title:'Scholar Guidance',  desc:'This is a student project. Rulings it shows should be confirmed with a qualified scholar.' },
+  { title:'Technology',      desc:'MERN stack (MongoDB · Express · React · Node.js), Stripe payments, an optional AI assistant and precious metal price feeds.' },
+  { title:'Appeal Map',      desc:'Approved aid requests are shown by district on a map, without names.' },
 ];
 
 const AboutUs = () => (
   <div className="animate-fade">
 
     {/* Hero */}
-    <section style={{ background:'var(--primary)', padding:'4.5rem 0' }}>
-      <div className="container" style={{ maxWidth:700, textAlign:'center' }}>
-        <div className="section-eyebrow" style={{ justifyContent:'center', color:'rgba(201,162,39,.9)' }}>
-          <span style={{ background:'none', borderBottom:'none' }}>&nbsp;</span>
-          About Smart Zakat
-          <span style={{ background:'none' }}>&nbsp;</span>
-        </div>
-        <h1 style={{ color:'#fff', marginBottom:'1rem', fontSize:'clamp(1.75rem,4vw,2.5rem)' }}>Modernising Zakat for the Digital Age</h1>
-        <p style={{ color:'rgba(255,255,255,.7)', fontSize:'1.05rem', lineHeight:1.8 }}>
-          Smart Zakat is a Final Year Project built to solve real challenges in Zakat collection and distribution using technology, AI, and Islamic principles.
-        </p>
-      </div>
-    </section>
+      <PageHero eyebrow="About" title="Zakat, worked out and followed through" maxWidth={1200}>
+        Smart Zakat is a Final Year Project: a calculator, donations with a visible timeline, and reviewed requests for help.
+      </PageHero>
 
     {/* Mission / Vision / Values */}
-    <section className="section" style={{ background:'var(--bg)' }}>
+    <section className="section">
       <div className="container">
-        <div className="grid grid-3">
-          {pillars.map((p,i) => (
-            <div key={i} className="card" style={{ textAlign:'center', padding:'2.25rem 1.75rem' }}>
-              <div style={{ width:54,height:54,background:'var(--primary)',borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1.25rem', color:'#D4A827' }}>{p.icon}</div>
-              <h4 style={{ marginBottom:'.65rem' }}>{p.title}</h4>
-              <p style={{ fontSize:'.875rem', color:'var(--text-secondary)', lineHeight:1.75, margin:0 }}>{p.desc}</p>
-            </div>
+        <dl className="ruled-list">
+          {pillars.map((p) => (
+            <div key={p.title}><dt>{p.title}</dt><dd>{p.desc}</dd></div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
 
@@ -62,9 +49,9 @@ const AboutUs = () => (
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap:'3rem', alignItems:'center' }}>
           <div>
             <div className="section-eyebrow">What We Built</div>
-            <h2 style={{ marginBottom:'1rem' }}>A Complete Zakat Ecosystem</h2>
+            <h2 style={{ marginBottom:'1rem' }}>What the system does</h2>
             <p style={{ color:'var(--text-secondary)', marginBottom:'1.75rem', lineHeight:1.8 }}>
-              Smart Zakat is not just a calculator — it's a full-stack platform that handles the entire Zakat lifecycle from calculation to verified distribution.
+              From working out what is due to marking a donation as distributed.
             </p>
             <div style={{ display:'flex', flexDirection:'column', gap:'.7rem' }}>
               {principles.map((p,i) => (
@@ -75,22 +62,8 @@ const AboutUs = () => (
               ))}
             </div>
           </div>
-          <div style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
-            {[
-              { icon:<Zap size={22}/>,   label:'Automated',   val:'Calculation and receipts are automatic' },
-              { icon:<Shield size={22}/>,label:'Secure',      val:'Stripe payments + JWT authentication' },
-              { icon:<Globe size={22}/>, label:'Transparent', val:'A timeline for every donation' },
-              { icon:<Heart size={22}/>, label:'Impactful',   val:'Direct connection between donor and recipient' },
-            ].map((item,i) => (
-              <div key={i} style={{ display:'flex', alignItems:'center', gap:'1rem', padding:'1.1rem 1.25rem', background:'var(--bg)', borderRadius:12, border:'1px solid var(--border)' }}>
-                <div style={{ width:44,height:44,background:'var(--primary)',borderRadius:10,display:'flex',alignItems:'center',justifyContent:'center',color:'#D4A827',flexShrink:0 }}>{item.icon}</div>
-                <div>
-                  <div style={{ fontWeight:700, fontSize:'.9rem', color:'var(--text)' }}>{item.label}</div>
-                  <div style={{ fontSize:'.8rem', color:'var(--text-muted)' }}>{item.val}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <img className="framed-photo" loading="lazy" alt="Volunteers handing out boxes of supplies"
+            src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=900&q=75&fit=crop" />
         </div>
       </div>
     </section>
@@ -100,28 +73,24 @@ const AboutUs = () => (
       <div className="container">
         <div style={{ textAlign:'center', marginBottom:'2.5rem' }}>
           <div className="section-eyebrow">Platform</div>
-          <h2>Built for Pakistan's Muslims</h2>
+          <h2>About this project</h2>
           <p style={{ maxWidth:520, margin:'.75rem auto 0', color:'var(--text-secondary)', fontSize:'.9rem' }}>
-            Smart Zakat is a Final Year Project that solves real problems in Zakat collection and distribution through modern technology and Islamic principles.
+            A study project, not a registered charity or payment service.
           </p>
         </div>
-        <div className="grid grid-3">
-          {platform.map((p,i) => (
-            <div key={i} className="card" style={{ textAlign:'center', padding:'2rem 1.75rem' }}>
-              <div style={{ fontSize:'2rem', marginBottom:'1rem' }}>{p.initial}</div>
-              <h4 style={{ fontSize:'1rem', marginBottom:'.6rem' }}>{p.title}</h4>
-              <p style={{ fontSize:'.85rem', color:'var(--text-secondary)', lineHeight:1.75, margin:0 }}>{p.desc}</p>
-            </div>
+        <dl className="ruled-list">
+          {platform.map((p) => (
+            <div key={p.title}><dt>{p.title}</dt><dd>{p.desc}</dd></div>
           ))}
-        </div>
+        </dl>
       </div>
     </section>
 
     {/* CTA */}
     <section style={{ background:'var(--primary)', padding:'4rem 0', textAlign:'center' }}>
       <div className="container" style={{ maxWidth:520 }}>
-        <h2 style={{ color:'#fff', marginBottom:'1rem' }}>Ready to Fulfil Your Obligation?</h2>
-        <p style={{ color:'rgba(255,255,255,.65)', marginBottom:'2rem' }}>Calculate your Zakat today and ensure it reaches the right hands.</p>
+        <h2 style={{ color:'#fff', marginBottom:'1rem' }}>Work out what is due</h2>
+        <p style={{ color:'rgba(255,255,255,.65)', marginBottom:'2rem' }}>Start with the calculator, then give to a cause.</p>
         <div style={{ display:'flex', justifyContent:'center', gap:'1rem', flexWrap:'wrap' }}>
           <Link to="/calculator" className="btn btn-gold btn-lg">Calculate Zakat</Link>
           <Link to="/donation"   className="btn btn-lg" style={{ background:'rgba(255,255,255,.08)', color:'rgba(255,255,255,.85)', border:'1.5px solid rgba(255,255,255,.2)' }}>Donate Now</Link>

@@ -145,3 +145,14 @@ test('nisab falls back to flagged estimates without price keys', async () => {
   assert.equal(body.estimated, true);
   assert.equal(body.silverNisabThreshold, Math.round(body.silverPricePerGram * 612.36));
 });
+
+test('server faults do not leak database messages, and negative amounts are refused', async () => {
+  const bad = await api.put('/api/testimonials/not-an-id/approve').set(adminUser.auth);
+  assert.equal(bad.status >= 400, true);
+  assert.doesNotMatch(bad.body.message, /Cast|ObjectId|model/);
+  const ngo = await api.post('/api/ngos').send({
+    name: 'n', registrationNumber: 'R9', email: 'n@example.com', phone: '1', address: 'a',
+    focusArea: 'Orphan Welfare', description: 'd', requiredAmount: -5,
+  });
+  assert.equal(ngo.status, 400);
+});

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { DEMO_PASSWORD, isDemo } from '../lib/demo';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -36,12 +37,26 @@ const Login = () => {
 
         {/* Header */}
         <div style={{ textAlign:'center', marginBottom:'2rem' }}>
-          <div style={{ width:56,height:56,background:'var(--primary)',borderRadius:16,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem' }}>
-            <LogIn size={26} color="#D4A827"/>
+          <div style={{ width:56,height:56,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 1rem' }}>
+            <LogIn size={26} color="var(--gold)"/>
           </div>
           <h2 style={{ marginBottom:'.35rem' }}>Welcome Back</h2>
           <p style={{ color:'var(--text-muted)', fontSize:'.875rem' }}>Sign in to your Smart Zakat account</p>
         </div>
+
+        {isDemo && (
+          <div className="card demo-logins">
+            <p>This is a demo. Fill in a sample account, then sign in:</p>
+            <div className="button-row">
+              {['donor', 'admin'].map((role) => (
+                <button key={role} type="button" className="btn btn-outline btn-sm"
+                  onClick={() => setForm({ email: `${role}@example.com`, password: DEMO_PASSWORD })}>
+                  Use the {role} account
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="card" style={{ padding:'2rem' }}>
           <form onSubmit={handleSubmit}>

@@ -60,13 +60,13 @@ const AdminSetup = () => {
 
   const inputStyle = {
     width: '100%', padding: '.75rem 1rem', border: '1.5px solid var(--border)',
-    borderRadius: 8, fontSize: '.9rem', background: 'var(--bg)',
+    borderRadius:4, fontSize: '.9rem', background: 'var(--bg)',
     color: 'var(--text)', outline: 'none', boxSizing: 'border-box',
   };
 
   const btnPrimary = {
     width: '100%', padding: '.85rem', background: 'var(--primary)', color: '#fff',
-    border: 'none', borderRadius: 8, fontSize: '.95rem', fontWeight: 600,
+    border: 'none', borderRadius:4, fontSize: '.95rem', fontWeight: 600,
     cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? .7 : 1,
   };
 
@@ -84,7 +84,7 @@ const AdminSetup = () => {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ width: 60, height: 60, background: 'var(--primary)', borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: '#D4A827' }}>
+          <div style={{ width: 60, height: 60, background: 'var(--primary)', borderRadius:4, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem', color: 'var(--gold)' }}>
             <ShieldCheck size={28} />
           </div>
           <h2 style={{ marginBottom: '.4rem' }}>Admin Setup</h2>
@@ -97,7 +97,7 @@ const AdminSetup = () => {
 
         {/* Success banner */}
         {success && (
-          <div style={{ background: '#e6f7ee', border: '1px solid #6fcf97', borderRadius: 8, padding: '.9rem 1rem', marginBottom: '1.25rem', color: '#1a7a42', fontSize: '.875rem' }}>
+          <div style={{ background: '#e6f7ee', border: '1px solid #6fcf97', borderRadius:4, padding: '.9rem 1rem', marginBottom: '1.25rem', color: '#1a7a42', fontSize: '.875rem' }}>
             {success}
           </div>
         )}
@@ -106,7 +106,7 @@ const AdminSetup = () => {
         {adminExists && (
           <div className="card" style={{ marginBottom: '1.25rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', marginBottom: '1rem' }}>
-              <AlertTriangle size={18} color="#D4A827" />
+              <AlertTriangle size={18} color="var(--gold)" />
               <span style={{ fontWeight: 600, fontSize: '.9rem' }}>Admin account is active</span>
             </div>
             <p style={{ fontSize: '.8rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: 1.7 }}>
@@ -121,7 +121,7 @@ const AdminSetup = () => {
             ) : (
               <form onSubmit={handleDelete}>
                 {replaceError && (
-                  <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 7, padding: '.75rem', marginBottom: '1rem', color: '#b91c1c', fontSize: '.82rem' }}>
+                  <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius:4, padding: '.75rem', marginBottom: '1rem', color: '#b91c1c', fontSize: '.82rem' }}>
                     {replaceError}
                   </div>
                 )}
@@ -135,11 +135,11 @@ const AdminSetup = () => {
                 />
                 <div style={{ display: 'flex', gap: '.75rem' }}>
                   <button type="button" onClick={() => { setMode('register'); setReplaceError(''); }}
-                    style={{ flex: 1, padding: '.75rem', border: '1.5px solid var(--border)', borderRadius: 8, background: 'transparent', cursor: 'pointer', fontSize: '.875rem' }}>
+                    style={{ flex: 1, padding: '.75rem', border: '1.5px solid var(--border)', borderRadius:4, background: 'transparent', cursor: 'pointer', fontSize: '.875rem' }}>
                     Cancel
                   </button>
                   <button type="submit" disabled={replaceLoading}
-                    style={{ flex: 1, padding: '.75rem', background: '#b91c1c', color: '#fff', border: 'none', borderRadius: 8, cursor: replaceLoading ? 'not-allowed' : 'pointer', fontSize: '.875rem', fontWeight: 600, opacity: replaceLoading ? .7 : 1 }}>
+                    style={{ flex: 1, padding: '.75rem', background: '#b91c1c', color: '#fff', border: 'none', borderRadius:4, cursor: replaceLoading ? 'not-allowed' : 'pointer', fontSize: '.875rem', fontWeight: 600, opacity: replaceLoading ? .7 : 1 }}>
                     {replaceLoading ? 'Deleting…' : 'Confirm Delete'}
                   </button>
                 </div>
@@ -157,7 +157,7 @@ const AdminSetup = () => {
             </div>
 
             {error && (
-              <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 7, padding: '.75rem', marginBottom: '1rem', color: '#b91c1c', fontSize: '.82rem' }}>
+              <div style={{ background: '#fef2f2', border: '1px solid #fca5a5', borderRadius:4, padding: '.75rem', marginBottom: '1rem', color: '#b91c1c', fontSize: '.82rem' }}>
                 {error}
               </div>
             )}

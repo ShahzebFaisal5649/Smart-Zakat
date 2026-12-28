@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { User, Mail, Lock, UserPlus, MapPin, Building2, Heart, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { isDemo } from '../lib/demo';
 
 const API = import.meta.env.VITE_API_URL || '';
 
@@ -57,12 +58,14 @@ const Register = () => {
       <div style={{ maxWidth:480, margin:'0 auto' }}>
 
         <div style={{ textAlign:'center', marginBottom:'1.75rem' }}>
-          <div style={{ width:52,height:52,background:'var(--primary)',borderRadius:14,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto .9rem' }}>
-            <UserPlus size={24} color="#D4A827"/>
+          <div style={{ width:52,height:52,background:'var(--primary)',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto .9rem' }}>
+            <UserPlus size={24} color="var(--gold)"/>
           </div>
           <h2 style={{ marginBottom:'.3rem' }}>Create Account</h2>
           <p style={{ color:'var(--text-muted)', fontSize:'.875rem' }}>Join the Smart Zakat platform</p>
         </div>
+
+        {isDemo && <div className="alert alert-warning">Demo: the account exists only in this browser. Do not type a real password.</div>}
 
         <div className="card" style={{ padding:'2rem' }}>
           <form onSubmit={handleSubmit}>
@@ -79,7 +82,7 @@ const Register = () => {
                 {ROLES.map(r => (
                   <button key={r.value} type="button" onClick={() => set('role', r.value)}
                     style={{
-                      padding:'.65rem .5rem', borderRadius:10, border:'1.5px solid',
+                      padding:'.65rem .5rem', borderRadius:4, border:'1.5px solid',
                       borderColor: form.role===r.value ? 'var(--primary)' : 'var(--border)',
                       background: form.role===r.value ? 'rgba(11,61,46,.06)' : '#fff',
                       cursor:'pointer', textAlign:'center', transition:'all .15s',

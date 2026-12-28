@@ -6,7 +6,7 @@ const { protect, admin } = require('../middleware/authMiddleware');
 // @desc    Submit a testimonial
 // @route   POST /api/testimonials
 // @access  Private
-router.post('/', protect, async (req, res) => {
+router.post('/', protect, async (req, res, next) => {
   try {
     const { message, rating } = req.body;
 
@@ -24,38 +24,38 @@ router.post('/', protect, async (req, res) => {
 
     res.status(201).json(testimonial);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Get approved testimonials
 // @route   GET /api/testimonials
 // @access  Public
-router.get('/', async (req, res) => {
+router.get('/', async (req, res, next) => {
   try {
     const testimonials = await Testimonial.find({ isApproved: true }).select('name message rating createdAt').sort({ createdAt: -1 });
     res.json(testimonials);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Get all testimonials (admin)
 // @route   GET /api/testimonials/admin
 // @access  Private/Admin
-router.get('/admin', protect, admin, async (req, res) => {
+router.get('/admin', protect, admin, async (req, res, next) => {
   try {
     const testimonials = await Testimonial.find().populate('submittedBy', 'name email').sort({ createdAt: -1 });
     res.json(testimonials);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Approve testimonial
 // @route   PUT /api/testimonials/:id/approve
 // @access  Private/Admin
-router.put('/:id/approve', protect, admin, async (req, res) => {
+router.put('/:id/approve', protect, admin, async (req, res, next) => {
   try {
     const testimonial = await Testimonial.findByIdAndUpdate(
       req.params.id,
@@ -69,14 +69,14 @@ router.put('/:id/approve', protect, admin, async (req, res) => {
 
     res.json(testimonial);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 
 // @desc    Delete testimonial
 // @route   DELETE /api/testimonials/:id
 // @access  Private/Admin
-router.delete('/:id', protect, admin, async (req, res) => {
+router.delete('/:id', protect, admin, async (req, res, next) => {
   try {
     const testimonial = await Testimonial.findById(req.params.id);
     if (!testimonial) {
@@ -86,7 +86,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
     await testimonial.deleteOne();
     res.json({ message: 'Testimonial deleted' });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    next(error);
   }
 });
 

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { ArrowRight, AlertCircle, Info, RefreshCw } from 'lucide-react';
 import PageHero from '../components/PageHero';
+import HawlReminder from '../components/HawlReminder';
+import LazyStacks from '../components/LazyStacks';
 import { API, formatPKR } from '../lib/api';
 import {
   GOLD_NISAB_GRAMS, GRAMS_PER_TOLA, SILVER_NISAB_GRAMS,
@@ -69,7 +71,7 @@ const Calculator = () => {
 
   return (
     <div className="animate-fade">
-      <PageHero eyebrow="2.5% of net zakatable wealth" title="Zakat Calculator">
+      <PageHero eyebrow="2.5% of net zakatable wealth" title="Zakat Calculator" maxWidth={1040}>
         Enter what you own and what you owe. The result updates as you type.
       </PageHero>
       <section className="section">
@@ -90,6 +92,9 @@ const Calculator = () => {
                   <AlertCircle size={16} /> Live metal prices are unavailable, so estimated rates are shown. Check today&apos;s price before paying.
                 </div>
               )}
+              <div className="card stacks-card">
+                <LazyStacks wealth={result.netWealth} nisab={result.nisab} />
+              </div>
               <div className="split-layout">
                 <div className="card">
                   <fieldset>
@@ -168,6 +173,7 @@ const Calculator = () => {
                   </button>
                 </aside>
               </div>
+              <HawlReminder zakat={result.zakat} />
             </>
           )}
         </div>

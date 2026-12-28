@@ -1,3 +1,4 @@
+import PageHero from '../components/PageHero';
 import React, { useState, useEffect } from 'react';
 import { Star, MessageSquare, Send, Loader, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -62,17 +63,9 @@ const Testimonials = () => {
     <div className="animate-fade">
 
       {/* Header */}
-      <section style={{ background:'var(--primary)', padding:'3.5rem 0' }}>
-        <div className="container" style={{ maxWidth:640, textAlign:'center' }}>
-          <div style={{ display:'inline-flex', alignItems:'center', gap:'.5rem', background:'rgba(201,162,39,.12)', border:'1px solid rgba(201,162,39,.25)', borderRadius:6, padding:'.3rem .9rem', marginBottom:'1rem' }}>
-            <span style={{ fontSize:'.72rem', fontWeight:700, textTransform:'uppercase', letterSpacing:'1.5px', color:'#D4A827' }}>Community Voices</span>
-          </div>
-          <h1 style={{ color:'#fff', margin:'0 0 .75rem', fontSize:'clamp(1.75rem,4vw,2.4rem)' }}>Donor Stories</h1>
-          <p style={{ color:'rgba(255,255,255,.7)', fontSize:'.95rem', lineHeight:1.8 }}>
-            Feedback shared by users and approved by the admin.
-          </p>
-        </div>
-      </section>
+      <PageHero eyebrow="Feedback" title="What users say" maxWidth={1060}>
+        Feedback shared by users and approved by the admin.
+      </PageHero>
 
       {/* Stats strip */}
       <div style={{ background:'#fff', borderBottom:'1px solid var(--border)', padding:'.9rem 0' }}>
@@ -117,7 +110,7 @@ const Testimonials = () => {
                     <div key={t._id} className="card" style={{ padding:'1.5rem', borderLeft:'4px solid #D4A827' }}>
                       <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'.75rem' }}>
                         <div style={{ display:'flex', alignItems:'center', gap:'.75rem' }}>
-                          <div style={{ width:38, height:38, background:'var(--primary)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', color:'#D4A827', fontWeight:800, fontSize:'1rem', flexShrink:0 }}>
+                          <div style={{ width:38, height:38, background:'var(--primary)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--gold)', fontWeight:800, fontSize:'1rem', flexShrink:0 }}>
                             {(t.name || 'U')[0].toUpperCase()}
                           </div>
                           <div>
@@ -148,7 +141,7 @@ const Testimonials = () => {
               <div className="card" style={{ padding:'1.75rem' }}>
                 {!user ? (
                   <div style={{ textAlign:'center', padding:'1.5rem' }}>
-                    <AlertCircle size={32} color="#D4A827" style={{ marginBottom:'1rem' }}/>
+                    <AlertCircle size={32} color="var(--gold)" style={{ marginBottom:'1rem' }}/>
                     <p style={{ color:'var(--text-muted)', fontSize:'.875rem', marginBottom:'1.25rem' }}>Log in to share your testimonial.</p>
                     <Link to="/login" className="btn btn-primary" style={{ textDecoration:'none' }}>Sign In</Link>
                   </div>
@@ -160,7 +153,7 @@ const Testimonials = () => {
                       </div>
                     )}
                     {success && (
-                      <div style={{ background:'#f0fdf4', border:'1px solid #86efac', borderRadius:8, padding:'.75rem 1rem', marginBottom:'1rem', display:'flex', gap:'.5rem', alignItems:'center' }}>
+                      <div style={{ background:'#f0fdf4', border:'1px solid #86efac', borderRadius:4, padding:'.75rem 1rem', marginBottom:'1rem', display:'flex', gap:'.5rem', alignItems:'center' }}>
                         <CheckCircle2 size={14} color="#15803d" style={{ flexShrink:0 }}/>
                         <span style={{ fontSize:'.82rem', color:'#15803d' }}>{success}</span>
                       </div>

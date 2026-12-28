@@ -131,7 +131,7 @@ const Application = () => {
                         onChange={onChange}
                         required
                         placeholder="Full name" 
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-light)' }} 
+                        style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid var(--border-light)' }} 
                       />
                     </div>
                     <div>
@@ -143,7 +143,7 @@ const Application = () => {
                         onChange={onChange}
                         required
                         placeholder="XXXXX-XXXXXXX-X" 
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-light)' }} 
+                        style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid var(--border-light)' }} 
                       />
                     </div>
                   </div>
@@ -156,7 +156,7 @@ const Application = () => {
                       onChange={onChange}
                       required
                       placeholder="example@gmail.com" 
-                      style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid #ddd' }} 
+                      style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid #ddd' }} 
                     />
                   </div>
                   <button type="button" onClick={nextStep} className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Next Step</button>
@@ -175,7 +175,7 @@ const Application = () => {
                       required
                       placeholder="Enter your full home address" 
                       rows="3" 
-                      style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid var(--border-light)', fontFamily: 'inherit' }}
+                      style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid var(--border-light)', fontFamily: 'inherit' }}
                     ></textarea>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
@@ -188,7 +188,7 @@ const Application = () => {
                         onChange={onChange}
                         required
                         placeholder="e.g. Lahore" 
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid #ddd' }} 
+                        style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid #ddd' }} 
                       />
                     </div>
                     <div>
@@ -200,7 +200,7 @@ const Application = () => {
                         onChange={onChange}
                         required
                         placeholder="+92 XXX XXXXXXX" 
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid #ddd' }} 
+                        style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid #ddd' }} 
                       />
                     </div>
                   </div>
@@ -220,7 +220,7 @@ const Application = () => {
                       name="scheme"
                       value={scheme}
                       onChange={onChange}
-                      style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: '1px solid #ddd' }}
+                      style={{ width: '100%', padding: '0.8rem', borderRadius:4, border: '1px solid #ddd' }}
                     >
                       <option>Sustenance Support (Guzara)</option>
                       <option>Knowledge Endowment (Education)</option>
@@ -252,7 +252,7 @@ const Application = () => {
                     />
                   </div>
 
-                  <div style={{ backgroundColor: 'rgba(217, 119, 6, 0.08)', padding: '1.5rem', borderRadius: '12px', border: '1px dashed rgba(217, 119, 6, 0.3)', textAlign: 'center', marginBottom: '1.5rem' }}>
+                  <div style={{ backgroundColor: 'rgba(217, 119, 6, 0.08)', padding: '1.5rem', borderRadius:4, border: '1px dashed rgba(217, 119, 6, 0.3)', textAlign: 'center', marginBottom: '1.5rem' }}>
                     <Upload size={40} color="#f57c00" style={{ marginBottom: '1rem' }} />
                     <p style={{ margin: 0, fontWeight: 500 }}>Upload Identity Document</p>
                     <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1.5rem' }}>Please upload a clear photo or PDF scan of your CNIC (Front & Back).</p>
@@ -266,7 +266,7 @@ const Application = () => {
                         style={{ display: 'none' }} 
                       />
                       {cnicProof ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', backgroundColor: '#fff', border: '1px solid #ffd54f', padding: '0.5rem 1rem', borderRadius: '30px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', backgroundColor: '#fff', border: '1px solid #ffd54f', padding: '0.5rem 1rem', borderRadius:4 }}>
                           <span style={{ fontSize: '0.9rem', fontWeight: 500, color: '#f57c00' }}>Selected: {cnicProof.name}</span>
                           <button type="button" onClick={clearFile} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#d32f2f', display: 'flex', alignItems: 'center' }} title="Remove file">
                             <X size={18} />

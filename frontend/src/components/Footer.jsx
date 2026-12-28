@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Heart } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -13,12 +13,6 @@ const Footer = () => {
           {/* Brand */}
           <div className="footer-brand">
             <div style={{ display:'flex', alignItems:'center', gap:'.65rem', marginBottom:'1rem' }}>
-              <div style={{
-                width:40, height:40, background:'rgba(201,162,39,.15)',
-                border:'1.5px solid rgba(201,162,39,.3)', borderRadius:10,
-                display:'flex', alignItems:'center', justifyContent:'center',
-                fontSize:'1.1rem', fontWeight:800, color:'#D4A827', fontFamily:'Poppins,sans-serif'
-              }}>Z</div>
               <div>
                 <h3 style={{ margin:0, color:'#fff', fontSize:'1.25rem' }}>Smart Zakat</h3>
                 <span style={{ fontSize:'.65rem', color:'rgba(255,255,255,.45)', textTransform:'uppercase', letterSpacing:'1.5px' }}>Management System</span>
@@ -81,10 +75,8 @@ const Footer = () => {
         </div>
 
         <div className="footer-bottom">
-          <span>© {year} Smart Zakat. All rights reserved.</span>
-          <span style={{ display:'flex', alignItems:'center', gap:'.35rem' }}>
-            Built with <Heart size={12} style={{ color:'#D4A827' }}/> for the Ummah
-          </span>
+          <span>© {year} Smart Zakat</span>
+          <span>A Final Year Project, not a registered charity.</span>
         </div>
       </div>
     </footer>

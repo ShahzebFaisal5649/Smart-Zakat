@@ -23,7 +23,7 @@ const StatusBadge = ({ status }) => {
   };
   const c = colors[status] || colors.pending;
   return (
-    <span style={{ padding: '0.3rem 0.8rem', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: c.bg, color: c.text }}>
+    <span style={{ padding: '0.3rem 0.8rem', borderRadius:4, fontSize: '0.75rem', fontWeight: 600, backgroundColor: c.bg, color: c.text }}>
       {status?.toUpperCase()}
     </span>
   );
@@ -245,7 +245,7 @@ const AdminDashboard = () => {
             { icon: <Ticket size={24}/>,     bg: '#e3f2fd', color: '#1565c0',        label: 'Open Tickets',        value: stats.openTickets },
           ].map(s => (
             <div key={s.label} className="card" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-              <div style={{ backgroundColor: s.bg, color: s.color, padding: '1rem', borderRadius: '12px' }}>{s.icon}</div>
+              <div style={{ backgroundColor: s.bg, color: s.color, padding: '1rem', borderRadius:4 }}>{s.icon}</div>
               <div>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>{s.label}</p>
                 <h3 style={{ fontSize: '1.4rem' }}>{s.value}</h3>
@@ -448,7 +448,7 @@ const AdminDashboard = () => {
                           value={mediaUploadData.title}
                           onChange={e => setMediaUploadData(p => ({ ...p, title: e.target.value }))}
                           placeholder="e.g. Eid Distribution 2025"
-                          style={{ width: '100%', padding: '0.7rem', border: '1px solid #ddd', borderRadius: '6px' }}
+                          style={{ width: '100%', padding: '0.7rem', border: '1px solid #ddd', borderRadius:4 }}
                         />
                       </div>
                       <div>
@@ -458,7 +458,7 @@ const AdminDashboard = () => {
                           value={mediaUploadData.description}
                           onChange={e => setMediaUploadData(p => ({ ...p, description: e.target.value }))}
                           placeholder="Optional description"
-                          style={{ width: '100%', padding: '0.7rem', border: '1px solid #ddd', borderRadius: '6px' }}
+                          style={{ width: '100%', padding: '0.7rem', border: '1px solid #ddd', borderRadius:4 }}
                         />
                       </div>
                     </div>
@@ -498,10 +498,10 @@ const AdminDashboard = () => {
                   <div key={item._id} className="card" style={{ padding: '1rem', position: 'relative' }}>
                     {item.type === 'image' ? (
                       <img src={`${API}${item.url}`} alt={item.title}
-                        style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '6px' }} />
+                        style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius:4 }} />
                     ) : (
                       <video src={`${API}${item.url}`} controls
-                        style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '6px' }} />
+                        style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius:4 }} />
                     )}
                     <h4 style={{ marginTop: '0.7rem', fontSize: '0.9rem', fontWeight: 600 }}>{item.title}</h4>
                     {item.description && (
@@ -550,7 +550,7 @@ const AdminDashboard = () => {
                       <td style={{ padding: '1rem', textTransform: 'capitalize' }}>{t.category}</td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
-                          padding: '0.2rem 0.6rem', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600,
+                          padding: '0.2rem 0.6rem', borderRadius:4, fontSize: '0.75rem', fontWeight: 600,
                           backgroundColor: t.priority === 'urgent' ? '#fee2e2' : t.priority === 'high' ? '#fef3c7' : '#f1f5f9',
                           color:           t.priority === 'urgent' ? '#991b1b' : t.priority === 'high' ? '#92400e' : '#475569'
                         }}>
@@ -566,18 +566,18 @@ const AdminDashboard = () => {
                         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                           {t.status !== 'resolved' && (
                             <button onClick={() => updateTicketStatus(t._id, 'resolved')}
-                              style={{ fontSize: '0.75rem', color: '#2e7d32', background: '#e8f5e9', border: 'none', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer' }}>
+                              style={{ fontSize: '0.75rem', color: '#2e7d32', background: '#e8f5e9', border: 'none', padding: '0.3rem 0.6rem', borderRadius:4, cursor: 'pointer' }}>
                               Resolve
                             </button>
                           )}
                           {t.status === 'open' && (
                             <button onClick={() => updateTicketStatus(t._id, 'in-progress')}
-                              style={{ fontSize: '0.75rem', color: '#6a1b9a', background: '#f3e5f5', border: 'none', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer' }}>
+                              style={{ fontSize: '0.75rem', color: '#6a1b9a', background: '#f3e5f5', border: 'none', padding: '0.3rem 0.6rem', borderRadius:4, cursor: 'pointer' }}>
                               In Progress
                             </button>
                           )}
                           <button onClick={() => addTicketResponse(t._id)}
-                            style={{ fontSize: '0.75rem', color: '#1565c0', background: '#e3f2fd', border: 'none', padding: '0.3rem 0.6rem', borderRadius: '6px', cursor: 'pointer' }}>
+                            style={{ fontSize: '0.75rem', color: '#1565c0', background: '#e3f2fd', border: 'none', padding: '0.3rem 0.6rem', borderRadius:4, cursor: 'pointer' }}>
                             Respond
                           </button>
                         </div>
@@ -616,12 +616,12 @@ const AdminDashboard = () => {
                     <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                       {!t.isApproved && (
                         <button onClick={() => approveTestimonial(t._id)}
-                          style={{ color: '#2e7d32', background: '#e8f5e9', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
+                          style={{ color: '#2e7d32', background: '#e8f5e9', border: 'none', padding: '0.4rem 0.8rem', borderRadius:4, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
                           <Check size={14}/> Approve
                         </button>
                       )}
                       <button onClick={() => deleteTestimonial(t._id)}
-                        style={{ color: '#c62828', background: '#ffebee', border: 'none', padding: '0.4rem 0.8rem', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
+                        style={{ color: '#c62828', background: '#ffebee', border: 'none', padding: '0.4rem 0.8rem', borderRadius:4, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem' }}>
                         <X size={14}/> Delete
                       </button>
                     </div>
