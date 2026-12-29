@@ -63,7 +63,7 @@ export function createStage(host, { fov = 32, shadows = false, onResize, onFrame
   canvas.addEventListener('pointercancel', up);
 
   return {
-    THREE, scene, camera, renderer, request, resize,
+    THREE, scene, camera, renderer, request, resize, state,
     lights(shadowSize = 8) {
       scene.add(new THREE.HemisphereLight('#fffaf0', '#4b5a4f', 1.7));
       const sun = new THREE.DirectionalLight('#fff0cf', 2.2);
