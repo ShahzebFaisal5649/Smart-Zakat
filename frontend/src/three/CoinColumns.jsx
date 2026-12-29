@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { GOLD, SILVER, coinParts, coins, shadowFloor, slab, stack, wood } from './props';
+import { GOLD, SILVER, coinParts, coins, shadowFloor, slab, stack, stone } from './props';
 import { compact } from '../lib/format';
 
 const TALLEST = 36;
@@ -61,7 +61,7 @@ export default function CoinColumns({ groups, names = [], label }) {
     stage.daylight(Math.max(8, span / 1.5));
     scene.add(shadowFloor(60, 0.24));
     const root = new THREE.Group();
-    const board = slab(span + 0.4, 0.16, 1.9, wood('#6d4427', '#3b220f'), 0.06);
+    const board = slab(span + 0.4, 0.16, 1.9, stone('#e6e9ef', '#8b94aa'), 0.06);
     board.position.y = 0.08;
     root.add(board);
     const parts = [coinParts(GOLD, 0.34, 0.08), coinParts(SILVER, 0.34, 0.08)].slice(0, per);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createStage } from './stage';
-import { matte, noise, paperTexture, shadowFloor, slab, wood } from './props';
+import { matte, noise, paperTexture, shadowFloor, slab, stone } from './props';
 
 const MOST = 24;
 const SHEET = 0.035;
@@ -59,12 +59,12 @@ export default function DeskTrays({ trays }) {
     const { THREE, scene, camera } = stage;
     stage.daylight(8);
     scene.add(shadowFloor(40, 0.2));
-    const desk = slab(11.6, 0.3, 3.6, wood('#80522f', '#4a2a12'), 0.12);
+    const desk = slab(11.6, 0.3, 3.6, stone('#e6e9ef', '#8b94aa'), 0.12);
     desk.position.y = -0.3;
     scene.add(desk);
-    const trayWood = wood('#3d2a1d', '#1d1008');
+    const trayWood = stone('#0f234f', '#5a70ac');
     const sheetGeometry = new THREE.BoxGeometry(1.3, SHEET, 1.72);
-    const plain = matte('#ece5d0');
+    const plain = matte('#e4e8f0');
     const written = list.map((_, i) => new THREE.MeshStandardMaterial({ map: paperTexture(11, i * 5), roughness: 0.9 }));
     const groups = list.map((tray, i) => {
       const g = new THREE.Group();

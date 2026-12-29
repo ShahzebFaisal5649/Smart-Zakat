@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { fail, v, hashPassword, verifyPassword, newToken, sha256, sameSecret, rateLimit, needAdmin } from '../lib.js';
 
 const SESSION_DAYS = 14;
@@ -111,6 +112,40 @@ export default [
     const [user] = await db.query("update zakat.users set password_hash=$1, disabled=false where email=$2 and role='admin' returning *", [hash, email]);
     if (!user) fail(404, 'No administrator has that email address.');
     await db.query('delete from zakat.sessions where user_id=$1', [user.id]);
+    await startSession(db.query, ctx, user.id);
+    return { user: publicUser(user) };
+  }, { public: true }],
+
+  // This site sends no email, so an administrator hands a member a short-lived code in person or by phone.
+  ['POST', '/people/:id/reset-code', async ({ db, me, params }) => {
+    needAdmin(me);
+    await rateLimit(db, `reset-code:${me.id}`, 30, 3600);
+    const id = v.id(params.id, 'Person');
+    const [user] = await db.query('select id, role, disabled from zakat.users where id=$1', [id]);
+    if (!user) fail(404, 'Person was not found.');
+    if (user.role === 'admin') fail(400, 'Administrators recover their account with the setup key.');
+    if (user.disabled) fail(400, 'Enable this account first.');
+    const code = randomBytes(9).toString('base64url');
+    await db.query(
+      `insert into zakat.reset_codes (user_id, code_hash, expires_at) values ($1,$2, now() + interval '1 hour')
+       on conflict (user_id) do update set code_hash=excluded.code_hash, expires_at=excluded.expires_at`, [id, sha256(code)]);
+    return { code, minutes: 60 };
+  }],
+
+  ['POST', '/reset', async (ctx) => {
+    const { db, body, ip } = ctx;
+    await rateLimit(db, `reset:${ip}`, 10, 900);
+    const email = v.email(body.email);
+    const hash = await hashPassword(v.password(body.password));
+    const user = await db.tx(async (q) => {
+      const [used] = await q(
+        `delete from zakat.reset_codes c using zakat.users u
+         where u.id = c.user_id and u.email = $1 and not u.disabled and c.code_hash = $2 and c.expires_at > now()
+         returning u.id`, [email, sha256(String(body.code || '').trim())]);
+      if (!used) fail(400, 'That email and code do not match, or the code has expired.');
+      await q('delete from zakat.sessions where user_id=$1', [used.id]);
+      return (await q('update zakat.users set password_hash=$1 where id=$2 returning *', [hash, used.id]))[0];
+    });
     await startSession(db.query, ctx, user.id);
     return { user: publicUser(user) };
   }, { public: true }],

@@ -23,7 +23,7 @@ const CITIES = [
 ];
 // Where each province name sits, in the same order as the data.
 const REGION_AT = [[29.4, 71.6], [27.0, 69.3], [34.9, 71.9], [28.2, 65.3], [35.6, 75.3], null, null];
-const REGION_COLOURS = ['#5d8a55', '#8a8f55', '#3f7a5e', '#9a7c55', '#6f8392', '#4f8a78', '#d9b25a'];
+const REGION_COLOURS = ['#5a74b8', '#8593bd', '#3c58a0', '#9aa3ba', '#66799c', '#4f7fb5', '#c8a04c'];
 const MID_LNG = 69.15, MID_LAT = 30.3, KX = 0.866;
 const place = (lat, lng) => [(lng - MID_LNG) * KX, -(lat - MID_LAT)];
 
@@ -69,9 +69,9 @@ function buildLand(THREE, map, host) {
   const paint = (chosen) => {
     for (let k = 0; k < W * H; k += 1) {
       const id = ids[k], metres = heights[k];
-      if (id === 0 && metres <= 0) colour.set('#2f6f8c');
-      else if (metres > 5200) colour.set(id > 1 ? '#eef0ea' : '#a9b0ab');
-      else if (id < 2) colour.set('#4c5a52');
+      if (id === 0 && metres <= 0) colour.set('#2a5c9a');
+      else if (metres > 5200) colour.set(id > 1 ? '#f2f4f8' : '#b3bbcc');
+      else if (id < 2) colour.set('#55607a');
       else {
         colour.set(REGION_COLOURS[id - 2]);
         if (chosen !== null && chosen !== id - 2) colour.multiplyScalar(0.45);
@@ -95,7 +95,7 @@ function buildLand(THREE, map, host) {
   }
   const sides = new THREE.BufferGeometry();
   sides.setAttribute('position', new THREE.Float32BufferAttribute(skirt, 3));
-  group.add(new THREE.Mesh(sides, new THREE.MeshBasicMaterial({ color: '#6d5a33', side: THREE.DoubleSide })));
+  group.add(new THREE.Mesh(sides, new THREE.MeshBasicMaterial({ color: '#8a6a24', side: THREE.DoubleSide })));
 
   const materials = [];
   const draw = (lines, hex, width, raise, opacity = 1) => {
@@ -118,8 +118,8 @@ function buildLand(THREE, map, host) {
       group.add(new Line2(shape, material));
     }
   };
-  draw(map.borders.flat(), '#f1ead6', 1.1, 0.035, 0.75);
-  draw(map.outline, '#f0c45c', 2.4, 0.05);
+  draw(map.borders.flat(), '#eef1f8', 1.1, 0.035, 0.75);
+  draw(map.outline, '#d8ae50', 2.4, 0.05);
   draw(Object.values(map.rivers).flat(), '#7cc4e0', 1.8, 0.045);
   const fit = () => { const r = host.getBoundingClientRect(); for (const m of materials) m.resolution.set(r.width, r.height); };
   return { group, ground, paint, fit };
@@ -207,7 +207,7 @@ export default function CountryView({ appeals }) {
       }
     }
 
-    scene.add(new THREE.HemisphereLight('#f4f6ee', '#3d4a40', 1.35));
+    scene.add(new THREE.HemisphereLight('#f4f6fb', '#3c4660', 1.35));
     const sun = new THREE.DirectionalLight('#ffedc4', 2.1);
     sun.position.set(-7, 6, 3);
     scene.add(sun);

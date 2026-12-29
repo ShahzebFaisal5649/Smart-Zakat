@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { GOLD, SILVER, ingot, shadowFloor, wood, slab } from './props';
+import { GOLD, SILVER, ingot, shadowFloor, stone, slab } from './props';
 import { pkr } from '../lib/format';
 import { GOLD_NISAB_GRAMS, SILVER_NISAB_GRAMS } from '../../../shared/zakat';
 
@@ -33,7 +33,7 @@ export default function Ingots({ prices }) {
     const { scene } = stage;
     stage.daylight(6);
     scene.add(shadowFloor(30, 0.3));
-    const tray = slab(6.4, 0.24, 3, wood('#3f2a1c', '#1f120a'), 0.1);
+    const tray = slab(6.4, 0.24, 3, stone('#12295c', '#7288c2'), 0.1);
     tray.position.y = 0.12;
     const bars = [
       ingot(GOLD_SIDE * 1.9, GOLD_SIDE * 0.62, GOLD_SIDE * 0.95, GOLD, '87.48 g'),

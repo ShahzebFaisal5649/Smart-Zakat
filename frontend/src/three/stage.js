@@ -89,7 +89,7 @@ export function createStage(host, { fov = 32, shadows = false, studio = false, o
       sun.shadow.normalBias = 0.02;
       const c = sun.shadow.camera;
       c.left = c.bottom = -size; c.right = c.top = size; c.far = 60;
-      scene.add(sun, new THREE.HemisphereLight('#fff8ea', '#3c463f', 0.45));
+      scene.add(sun, new THREE.HemisphereLight('#f6f8ff', '#3a4258', 0.45));
       return sun;
     },
     dispose() {

@@ -4,7 +4,7 @@ import { FOCUS_AREAS, isStaff } from '../../shared/rules.js';
 const shape = (n) => ({
   id: n.id, name: n.name, registrationNumber: n.registration_number, email: n.email, phone: n.phone, address: n.address,
   focusArea: n.focus_area, description: n.description, requiredAmount: n.required_amount, status: n.status,
-  comment: n.comment, createdAt: n.created_at,
+  comment: n.comment, createdAt: n.created_at, checkNote: n.check_note, checkedAt: n.checked_at,
 });
 
 const fields = (b) => [
@@ -25,6 +25,7 @@ export default [
       organisations: rows.map((n) => ({
         id: n.id, name: n.name, registrationNumber: n.registration_number, email: n.email, address: n.address,
         focusArea: n.focus_area, description: n.description, requiredAmount: n.required_amount, pledged: n.pledged,
+        checkedAt: n.checked_at,
       })),
     };
   }, { public: true }],
@@ -46,7 +47,7 @@ export default [
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
          on conflict (owner_id) do update set name=excluded.name, registration_number=excluded.registration_number,
            email=excluded.email, phone=excluded.phone, address=excluded.address, focus_area=excluded.focus_area,
-           description=excluded.description, required_amount=excluded.required_amount, status='pending', comment=''`,
+           description=excluded.description, required_amount=excluded.required_amount, status='pending', comment='', check_note='', checked_by=null, checked_at=null`,
         [...values, me.id]);
       await notify(q, await staffIds(q), 'Organisation to review', values[0], '/app/organisations');
     });
@@ -67,8 +68,13 @@ export default [
     const status = v.oneOf(body.status, ['approved', 'rejected'], 'Decision');
     const comment = v.opt(body.comment, 'Message', 1000);
     if (status === 'rejected' && !comment) fail(400, 'Tell the organisation why it was not approved.');
+    // Approval records how the reviewer checked the registration number; only the date is shown in public.
+    const check = status === 'approved' ? v.str(body.check, 'How you checked the registration number', { min: 8, max: 300 }) : '';
     await db.tx(async (q) => {
-      await q('update zakat.ngos set status=$1, comment=$2 where id=$3', [status, comment, n.id]);
+      await q(
+        `update zakat.ngos set status=$1, comment=$2, check_note=$4,
+           checked_by=case when $1='approved' then $5::int else null end, checked_at=case when $1='approved' then now() else null end
+         where id=$3`, [status, comment, n.id, check, me.id]);
       await notify(q, [n.owner_id], `${n.name} was ${status === 'approved' ? 'approved' : 'not approved'}`, comment, '/app/organisation');
     });
     return { ok: true };

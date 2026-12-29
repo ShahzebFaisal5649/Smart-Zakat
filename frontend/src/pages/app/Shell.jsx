@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { BarChart3, Bell, Calculator, FileText, HandCoins, Home, LifeBuoy, Menu, MessageSquare, Newspaper, Scale, Search, Settings, ShieldCheck, Users, Building2, LogOut, X } from 'lucide-react';
+import { BarChart3, BookOpen, Bell, Calculator, FileText, HandCoins, Home, LifeBuoy, Menu, MessageSquare, Newspaper, Scale, Search, Settings, ShieldCheck, Users, Building2, LogOut, X } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import { useLoad } from '../../lib/hooks';
 import { api } from '../../lib/api';
@@ -27,6 +27,7 @@ const links = (user) => {
       user.role === 'admin' && ['/app/prices', 'Metal prices', Scale],
     ].filter(Boolean)],
     ['You', [
+      ['/app/ledger', 'Zakat ledger', BookOpen],
       ['/app/calculations', 'Saved calculations', Calculator],
       !staff && ['/app/organisation', 'My organisation', Building2],
       !staff && ['/app/feedback', 'Feedback', MessageSquare],

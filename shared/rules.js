@@ -48,3 +48,10 @@ export const LIMITS = {
   pledgeMin: 100,
   pledgeMax: 100_000_000,
 };
+
+// The groups named in Surah At-Tawbah 9:60, used to record where Zakat was paid.
+export const RECIPIENTS = {
+  fuqara: 'The poor (al-fuqara)', masakin: 'The needy (al-masakin)', amilin: 'Zakat workers (al-amilin)',
+  muallaf: 'Hearts to be reconciled (al-muallafa qulubuhum)', riqab: 'Freeing captives (ar-riqab)',
+  gharimin: 'People in debt (al-gharimin)', sabilillah: 'In the way of Allah (fi sabilillah)', ibnsabil: 'Stranded travellers (ibn as-sabil)',
+};

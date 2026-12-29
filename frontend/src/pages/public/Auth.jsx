@@ -49,7 +49,7 @@ export function SignIn() {
         <button className="btn primary block large" disabled={busy}>{busy ? 'Signing in...' : 'Sign in'}</button>
       </form>
       <p>New here? <Link to="/register" state={{ from }}>Create an account</Link></p>
-      <p className="muted small-text">Forgotten password: this site sends no email, so ask the administrator for help.</p>
+      <p className="muted small-text">Forgotten password? Ask an administrator for a one-time code, then <Link to="/reset">set a new password</Link>. This site sends no email.</p>
     </Frame>
   );
 }
@@ -78,6 +78,23 @@ export function Register() {
         <button className="btn primary block large" disabled={busy}>{busy ? 'Creating...' : 'Create account'}</button>
       </form>
       <p>Already registered? <Link to="/signin">Sign in</Link></p>
+    </Frame>
+  );
+}
+
+export function Reset() {
+  const [form, bind] = useForm({ email: '', code: '', password: '' });
+  const { submit, busy, error } = useSignInTo('/reset');
+  return (
+    <Frame title="Set a new password" text="Use the one-time code an administrator gave you. It works once and expires after an hour.">
+      <form onSubmit={submit(form)}>
+        <Field label="Email">{(id) => <input id={id} type="email" required autoComplete="email" {...bind('email')} />}</Field>
+        <Field label="One-time code">{(id) => <input id={id} required autoComplete="off" spellCheck="false" {...bind('code')} />}</Field>
+        <Field label="New password" hint="At least 8 characters.">{(id) => <input id={id} type="password" required minLength="8" autoComplete="new-password" {...bind('password')} />}</Field>
+        {error && <p className="note error" role="alert">{error}</p>}
+        <button className="btn primary block large" disabled={busy}>Set password and sign in</button>
+      </form>
+      <p><Link to="/signin">Back to sign in</Link></p>
     </Frame>
   );
 }

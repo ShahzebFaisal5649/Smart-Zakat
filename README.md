@@ -13,10 +13,10 @@ Full documentation (features, architecture, data model, API): [docs/Smart-Zakat-
 | Who | What they can do |
 |---|---|
 | Anyone | Zakat calculator, a Zakat date reminder as a calendar file, pledge as a guest (also anonymously) and check it by reference, appeal map, listed organisations, updates, causes, guides, the eligibility guide PDF, the assistant |
-| Member | Pledge history and progress, cancel a pledge not yet received, CSV export, apply for help with documents and reply to the reviewer, saved calculations, support tickets, feedback, notifications, search (Ctrl K), list an organisation |
-| Organisation | A member account chosen as "Organisation" at sign-up. Sends registration details for review and appears in the public directory once approved |
-| Reviewer | See all pledges and requests, review requests (ask for more, approve, decline, internal notes), organisations, tickets and feedback, analytics |
-| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, change roles and disable accounts |
+| Member | Pledge history and progress, cancel a pledge not yet received, CSV export, apply for help with documents and reply to the reviewer, saved calculations, a Zakat ledger (record what was paid against each saved year, to which of the eight recipient groups, with CSV export and printing), support tickets, feedback, notifications, search (Ctrl K), list an organisation |
+| Organisation | A member account chosen as "Organisation" at sign-up. Sends registration details for review and appears in the public directory once approved, with the date a reviewer checked the registration number |
+| Reviewer | See all pledges and requests, review requests (ask for more, approve, decline, internal notes), organisations (approval requires a record of how the registration number was checked), tickets and feedback, analytics |
+| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, change roles, disable accounts and issue one-time password reset codes |
 
 Reviewers cannot review their own request or organisation. A pledge made anonymously does not show the donor's name, contact or note to anyone else, staff included.
 
@@ -42,6 +42,8 @@ Made-up data from a local run.
 |---|---|
 | ![Staff](docs/admin.jpg) | ![Analytics](docs/analytics.jpg) |
 
+![Zakat ledger](docs/ledger.jpg)
+
 <img src="docs/mobile.jpg" alt="Calculator on a phone" width="260">
 
 ## Run it locally
@@ -58,6 +60,8 @@ ADMIN_SECRET=choose-a-long-private-key npm start   # http://localhost:4141
 
 In PowerShell: `$env:ADMIN_SECRET='choose-a-long-private-key'; npm start`. Set `PORT` to use another port. For front end development run `npm run dev:api` and `npm run dev` in two terminals.
 
+A member who forgets a password asks an administrator, who creates a code on the People page. The member enters it at `/reset` within an hour.
+
 Open `/setup` once and enter the `ADMIN_SECRET` to create the administrator. With the same key, `/setup` can later set a new password for an administrator who is locked out.
 
 ## Configuration
@@ -73,7 +77,7 @@ Open `/setup` once and enter the `ADMIN_SECRET` to create the administrator. Wit
 ## Tests and checks
 
 ```bash
-npm test        # 17 tests: API against PGlite, and the Zakat rules
+npm test        # 19 tests: API against PGlite, and the Zakat rules
 npm run lint
 npm run build
 ```
@@ -105,9 +109,10 @@ Passwords are salted scrypt hashes. Sessions are server-side, last 14 days and u
 ## Known limits
 
 - No payments: a pledge becomes "Received" only when an administrator says so.
-- Email addresses are not verified, and there is no password reset. The sign-in page tells a member to ask the administrator, but the app has no screen for an administrator to reset a member's password.
+- Email addresses are not verified. Password reset depends on an administrator handing the member a code, because the site sends no email.
+- The Zakat ledger records what a person says they paid. It does not confirm any payment.
 - A guest who pledges anonymously leaves no contact, so only the reference links them to the pledge.
-- Organisation registration numbers are not checked by the software; a reviewer has to check them.
+- Organisation registration numbers are not checked by the software. A reviewer checks them and writes down how before approving.
 - Vercel limits request size, hence the small file limits.
 - The relief map is for orientation; boundaries are indicative. The street map view loads tiles from OpenStreetMap, and some photos load from Unsplash.
 - Accounts and records from the earlier MongoDB version are not migrated.

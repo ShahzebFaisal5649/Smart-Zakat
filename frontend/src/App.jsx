@@ -31,6 +31,8 @@ const Stories = named(lists, 'Stories');
 const SignIn = named(auth, 'SignIn');
 const Register = named(auth, 'Register');
 const Setup = named(auth, 'Setup');
+const Reset = named(auth, 'Reset');
+const Ledger = lazy(() => import('./pages/app/Ledger'));
 
 const Shell = lazy(() => import('./pages/app/Shell'));
 const Overview = lazy(() => import('./pages/app/Overview'));
@@ -92,6 +94,7 @@ export default function App() {
           <Route path="/signin" element={<SignIn />} />
           <Route path="/register" element={<Register />} />
           <Route path="/setup" element={<Setup />} />
+          <Route path="/reset" element={<Reset />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="/app" element={<Guard><Shell /></Guard>}>
@@ -104,6 +107,7 @@ export default function App() {
           <Route path="support" element={<Tickets />} />
           <Route path="support/:id" element={<TicketDetail />} />
           <Route path="calculations" element={<Calculations />} />
+          <Route path="ledger" element={<Ledger />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="organisation" element={<MyOrganisation />} />
           <Route path="feedback" element={<Feedback />} />

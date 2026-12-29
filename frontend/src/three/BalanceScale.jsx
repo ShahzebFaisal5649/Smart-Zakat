@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { BRASS, GOLD, SILVER, coinParts, coins, ingot, metal, shadowFloor, shadows, slab, stack, turned, wood } from './props';
+import { BRASS, GOLD, SILVER, coinParts, coins, ingot, metal, shadowFloor, shadows, slab, stack, turned, stone } from './props';
 import { pkr } from '../lib/format';
 
 const PER_NISAB = 12;
@@ -14,7 +14,7 @@ const SPOTS = [[0, 0], [0.62, 0.02], [-0.62, -0.02], [0.31, 0.53], [-0.31, 0.53]
 function buildScale(THREE, scene) {
   const brass = metal(BRASS, { roughness: 0.26 });
   const root = new THREE.Group();
-  const base = slab(3.6, 0.36, 1.7, wood('#6a3f22', '#3d2210'), 0.1);
+  const base = slab(3.6, 0.36, 1.7, stone('#14306b', '#7d93cf'), 0.1);
   base.position.y = 0.18;
   root.add(base);
   const column = turned([[0, 0], [0.55, 0], [0.55, 0.08], [0.3, 0.16], [0.2, 0.34], [0.13, 0.5], [0.1, 1.5], [0.14, 1.62], [0.09, 1.74], [0.07, 3.0], [0.14, 3.1], [0, 3.16]], brass);
@@ -29,7 +29,7 @@ function buildScale(THREE, scene) {
   swell.rotation.z = Math.PI / 2;
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.24, 32), brass);
   hub.rotation.x = Math.PI / 2;
-  const needle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.95, 16), metal('#6d2b1c'));
+  const needle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.95, 16), metal('#14306b'));
   needle.position.set(0, 0.52, 0.14);
   beam.add(bar, swell, hub, needle);
   for (const side of [-1, 1]) {
@@ -145,7 +145,7 @@ export default function BalanceScale({ wealth, nisab, standard = 'silver', compa
     const scale = buildScale(THREE, scene);
     const parts = coinParts(GOLD, 0.29, 0.07);
     const pile = coins(parts, MOST + SPOTS.length);
-    const due = coins(coinParts('#3f9f74', 0.29, 0.07), 4);
+    const due = coins(coinParts('#3b6fd6', 0.29, 0.07), 4);
     const silver = ingot(1.3, 0.46, 0.7, SILVER, '612.36 g');
     const gold = ingot(0.8, 0.3, 0.44, GOLD, '87.48 g');
     scale.root.add(pile, due, silver, gold);
@@ -168,7 +168,7 @@ export default function BalanceScale({ wealth, nisab, standard = 'silver', compa
         <em className={meets ? 'yes' : ''}>{meets ? 'Zakat is due' : 'Below nisab'}</em>
         <span><small>Nisab ({standard})</small><strong>{nisab ? pkr(nisab) : 'Not available'}</strong></span>
       </div>
-      {!compact && <figcaption>Each coin is one twelfth of nisab. The green coins on the stand are the 2.5% share.</figcaption>}
+      {!compact && <figcaption>Each coin is one twelfth of nisab. The blue coins on the stand are the 2.5% share.</figcaption>}
     </figure>
   );
 }

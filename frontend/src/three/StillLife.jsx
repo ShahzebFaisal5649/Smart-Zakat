@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { GOLD, SILVER, beads, coinParts, coins, ingot, matte, paperTexture, shadowFloor, slab, stack, setCoin, wood } from './props';
+import { GOLD, SILVER, beads, coinParts, coins, ingot, matte, paperTexture, shadowFloor, slab, stack, setCoin, stone } from './props';
 
 /** A giver's table: the account book, stacked coins, a bar and prayer beads. */
 export default function StillLife({ className = '' }) {
@@ -27,12 +27,12 @@ export default function StillLife({ className = '' }) {
     stage.daylight(6);
     scene.add(shadowFloor(30, 0.3));
     root = new THREE.Group();
-    const top = slab(6.6, 0.28, 4.2, wood('#7c5030', '#48290f'), 0.12);
+    const top = slab(6.6, 0.28, 4.2, stone('#e9ebf0', '#8f98ad'), 0.12);
     top.position.y = -0.14;
     const book = new THREE.Group();
-    book.add(slab(3, 0.14, 2.1, matte('#1d4a37', { roughness: 0.6 }), 0.05));
+    book.add(slab(3, 0.14, 2.1, matte('#14306b', { roughness: 0.6 }), 0.05));
     for (const s of [-1, 1]) {
-      const page = slab(1.38, 0.12, 1.96, matte('#efe7d2'), 0.02);
+      const page = slab(1.38, 0.12, 1.96, matte('#eceff5'), 0.02);
       page.position.set(s * 0.71, 0.12, 0);
       page.rotation.z = s * 0.035;
       const ink = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.86), new THREE.MeshStandardMaterial({ map: paperTexture(12, s + 3), roughness: 0.9 }));

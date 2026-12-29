@@ -5,8 +5,8 @@ import { useSession } from '../lib/session';
 
 export const Mark = () => (
   <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-    <rect width="24" height="24" rx="5" fill="#0f3d2e" />
-    {[15.5, 11.5, 7.5].map((y, i) => <ellipse key={y} cx="12" cy={y} rx="6.4" ry="2.5" fill={i === 2 ? '#e0b24a' : '#f4efe2'} />)}
+    <rect width="24" height="24" rx="5" fill="#14306b" />
+    {[15.5, 11.5, 7.5].map((y, i) => <ellipse key={y} cx="12" cy={y} rx="6.4" ry="2.5" fill={i === 2 ? '#c49a3f' : '#f4f6f9'} />)}
   </svg>
 );
 

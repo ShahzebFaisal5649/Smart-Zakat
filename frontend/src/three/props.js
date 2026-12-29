@@ -1,4 +1,4 @@
-// Shared objects for the three.js views: coins, bars, wood, paper. Real proportions, drawn in code.
+// Shared objects for the three.js views: coins, bars, stone, paper. Real proportions, drawn in code.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -108,20 +108,31 @@ export function ingot(width, height, depth, color, stamp) {
   return shadows(group);
 }
 
-export const woodTexture = (base = '#7a4e2c', grain = '#4f2f18') => drawn(512, 512, (c) => {
-  c.fillStyle = base; c.fillRect(0, 0, 512, 512);
-  c.strokeStyle = grain;
-  for (let i = 0; i < 90; i += 1) {
-    const y = noise(i) * 512;
-    c.globalAlpha = 0.12 + noise(i + 1) * 0.3;
-    c.lineWidth = 0.6 + noise(i + 2) * 2.4;
-    c.beginPath(); c.moveTo(0, y);
-    for (let x = 0; x <= 512; x += 32) c.lineTo(x, y + Math.sin(x * 0.012 + i) * 5 + noise(i + x) * 2);
+// Polished stone: soft clouding and branching veins, so white marble and lapis read as cut slabs.
+const stoneTexture = (base, vein) => drawn(1024, 1024, (c) => {
+  c.fillStyle = base; c.fillRect(0, 0, 1024, 1024);
+  c.fillStyle = vein;
+  for (let i = 0; i < 1500; i += 1) {
+    c.globalAlpha = 0.012 + noise(i + 5) * 0.028;
+    c.beginPath(); c.arc(noise(i) * 1024, noise(i + 1) * 1024, 6 + noise(i + 2) * 38, 0, 7); c.fill();
+  }
+  c.strokeStyle = vein; c.lineCap = 'round';
+  for (let i = 0; i < 16; i += 1) {
+    let x = noise(i + 20) * 1024, y = noise(i + 40) * 1024;
+    let turn = noise(i + 60) * 6.3;
+    c.globalAlpha = 0.14 + noise(i + 80) * 0.34;
+    c.lineWidth = 0.7 + noise(i + 90) * 2.6;
+    c.beginPath(); c.moveTo(x, y);
+    for (let step = 0; step < 24; step += 1) {
+      turn += (noise(i * 31 + step) - 0.5) * 0.9;
+      x += Math.cos(turn) * 24; y += Math.sin(turn) * 24;
+      c.lineTo(x, y);
+    }
     c.stroke();
   }
 }, true);
 
-export const wood = (base, grain) => new THREE.MeshStandardMaterial({ map: woodTexture(base, grain), roughness: 0.55 });
+export const stone = (base, vein) => new THREE.MeshStandardMaterial({ map: stoneTexture(base, vein), roughness: 0.22, metalness: 0.05 });
 
 export function slab(width, height, depth, material, radius = 0.06) {
   const mesh = new THREE.Mesh(new RoundedBoxGeometry(width, height, depth, 3, Math.min(radius, height / 2.01, width / 2.01, depth / 2.01)), material);
@@ -131,8 +142,8 @@ export function slab(width, height, depth, material, radius = 0.06) {
 
 /** A written sheet: lines of "ink" on cream paper. */
 export const paperTexture = (lines = 11, seed = 1) => drawn(256, 340, (c) => {
-  c.fillStyle = '#f6f1e3'; c.fillRect(0, 0, 256, 340);
-  c.fillStyle = '#33473b'; c.fillRect(28, 30, 110, 12);
+  c.fillStyle = '#f7f8fb'; c.fillRect(0, 0, 256, 340);
+  c.fillStyle = '#24386e'; c.fillRect(28, 30, 110, 12);
   c.globalAlpha = 0.45;
   for (let i = 0; i < lines; i += 1) c.fillRect(28, 72 + i * 23, 120 + noise(seed + i) * 80, 4);
 }, true);
@@ -153,7 +164,7 @@ export const turned = (points, material, segments = 48) => {
 };
 
 /** A string of prayer beads lying loosely on the table. */
-export function beads(color = '#5b2f1c') {
+export function beads(color = '#1b3a80') {
   const group = new THREE.Group();
   const geometry = new THREE.SphereGeometry(0.11, 20, 14);
   const material = new THREE.MeshStandardMaterial({ color, roughness: 0.22 });

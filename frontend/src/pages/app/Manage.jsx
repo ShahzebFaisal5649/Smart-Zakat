@@ -10,11 +10,12 @@ import { Bars, Confirm, Empty, Failed, Field, Loading, PageHead, Status } from '
 export function OrganisationReview() {
   const { data, error, reload } = useLoad('/organisations/review');
   const [comments, setComments] = useState({});
+  const [checks, setChecks] = useState({});
   const action = useAction();
-  const decide = async (id, status) => { await action.run(() => api(`/organisations/${id}/review`, { method: 'POST', body: { status, comment: comments[id] || '' } }), status === 'approved' ? 'Approved' : 'Not approved'); reload(); };
+  const decide = async (id, status) => { await action.run(() => api(`/organisations/${id}/review`, { method: 'POST', body: { status, comment: comments[id] || '', check: checks[id] || '' } }), status === 'approved' ? 'Approved' : 'Not approved'); reload(); };
   return (
     <>
-      <PageHead title="Organisations">Check the registration number with the issuing authority before approving.</PageHead>
+      <PageHead title="Organisations">Check the registration number with whoever issued it, then record how you checked. This site does not check it for you.</PageHead>
       {error && <Failed error={error} retry={reload} />}
       {!data && !error && <Loading />}
       {data?.organisations.length === 0 && <Empty title="No organisations have applied" />}
@@ -23,6 +24,8 @@ export function OrganisationReview() {
           <div className="row between wrap"><h2 className="with-seal"><span className="seal" aria-hidden="true">{initials(o.name)}</span>{o.name}</h2><Status value={o.status} /></div>
           <p className="muted">{o.focusArea}. Registration {o.registrationNumber}. {o.address}. {o.email}, {o.phone}. Sought: {pkr(o.requiredAmount)}. Sent {day(o.createdAt)}.</p>
           <p className="pre">{o.description}</p>
+          {o.checkNote && <p className="note">Registration checked {day(o.checkedAt)}: {o.checkNote}</p>}
+          {o.status !== 'approved' && <Field label="How did you check the registration number?" hint="Needed to approve. Only the date is shown in public.">{(id) => <input id={id} maxLength="300" placeholder="For example: matched the certificate with the registrar's office" value={checks[o.id] || ''} onChange={(e) => setChecks({ ...checks, [o.id]: e.target.value })} />}</Field>}
           <div className="row wrap">
             <input aria-label={`Message to ${o.name}`} placeholder="Message (required to decline)" maxLength="1000" value={comments[o.id] ?? o.comment} onChange={(e) => setComments({ ...comments, [o.id]: e.target.value })} />
             {o.status !== 'approved' && <button type="button" className="btn primary" disabled={action.busy} onClick={() => decide(o.id, 'approved')}>Approve</button>}
@@ -81,6 +84,8 @@ export function People() {
   const { data, error, reload } = useLoad('/people');
   const [term, setTerm] = useState('');
   const action = useAction();
+  const [issued, setIssued] = useState(null);
+  const giveCode = async (p) => { const out = await action.run(() => api(`/people/${p.id}/reset-code`, { method: 'POST' })); if (out) setIssued({ ...out, name: p.name, email: p.email }); };
   const change = async (id, body, done) => { await action.run(() => api(`/people/${id}`, { method: 'PATCH', body }), done); reload(); };
   const rows = data?.people.filter((p) => `${p.name} ${p.email} ${p.city}`.toLowerCase().includes(term.toLowerCase()));
   return (
@@ -90,6 +95,7 @@ export function People() {
       {!data && !error && <Loading />}
       {data && (
         <>
+          {issued && <div className="note warn" role="status"><span>One-time code for <strong>{issued.name}</strong> ({issued.email}): <code className="code">{issued.code}</code>. Valid for {issued.minutes} minutes and shown only now. They enter it at <strong>/reset</strong>.</span><button type="button" className="btn small" onClick={() => setIssued(null)}>Done</button></div>}
           <div className="toolbar"><input type="search" aria-label="Search people" placeholder="Search by name, email or city" value={term} onChange={(e) => setTerm(e.target.value)} /></div>
           <ul className="list rows">
             {rows.map((p) => (
@@ -100,6 +106,7 @@ export function People() {
                 {p.id === user.id ? <span className="muted">You</span> : (
                   <span className="row">
                     <select aria-label={`Role of ${p.name}`} value={p.role} onChange={(e) => change(p.id, { role: e.target.value }, 'Role changed')}>{Object.entries(ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                    {p.role !== 'admin' && !p.disabled && <button type="button" className="btn small" disabled={action.busy} onClick={() => giveCode(p)}>Reset code</button>}
                     <Confirm label={p.disabled ? 'Enable' : 'Disable'} question="Sure?" className="btn small" onYes={() => change(p.id, { disabled: !p.disabled }, 'Saved')} />
                   </span>
                 )}

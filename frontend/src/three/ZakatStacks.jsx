@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { coinParts, metal, slab, wood, shadowFloor } from './props';
+import { coinParts, metal, slab, stone, shadowFloor } from './props';
 
 const STACKS = 40;
 const COIN = 0.11;
@@ -8,7 +8,7 @@ const MAX_HEIGHT = 2.8;
 
 /**
  * Net wealth drawn as forty equal stacks of coins. One stack in forty is 2.5%: when
- * Zakat is due it lifts out. The red frame marks how tall the stacks are at nisab.
+ * Zakat is due it lifts out. The brass frame marks how tall the stacks are at nisab.
  */
 export default function ZakatStacks({ wealth, nisab }) {
   const holder = useRef(null);
@@ -73,17 +73,17 @@ export default function ZakatStacks({ wealth, nisab }) {
     const coins = new THREE.InstancedMesh(parts.geometry, parts.materials, STACKS * Math.ceil(MAX_HEIGHT / COIN + 2));
     coins.castShadow = coins.receiveShadow = true;
     coins.frustumCulled = false;
-    const base = slab(7.3, 0.28, 4.8, wood('#2f5341', '#173023'), 0.1);
+    const base = slab(7.3, 0.28, 4.8, stone('#14306b', '#7d93cf'), 0.1);
     base.position.y = -0.14;
     const frame = new THREE.Group();
-    const rail = metal('#c4553a', { roughness: 0.4 });
+    const rail = metal('#b8892b', { roughness: 0.4 });
     for (const [w, d, x, z] of [[7.3, 0.05, 0, 2.4], [7.3, 0.05, 0, -2.4], [0.05, 4.85, 3.65, 0], [0.05, 4.85, -3.65, 0]]) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), rail);
       bar.position.set(x, 0, z);
       frame.add(bar);
     }
     table.add(coins, base, frame);
-    built = { coins, frame, table, matrix: new THREE.Matrix4(), gold: new THREE.Color('#e2b35a'), rim: new THREE.Color('#d0a14c'), share: new THREE.Color('#3fae7c') };
+    built = { coins, frame, table, matrix: new THREE.Matrix4(), gold: new THREE.Color('#e2b35a'), rim: new THREE.Color('#d0a14c'), share: new THREE.Color('#3b6fd6') };
     update.current = (next) => { values = next; stage.request(); };
     stage.resize();
     return () => { update.current = null; stage.dispose(); };
@@ -98,8 +98,8 @@ export default function ZakatStacks({ wealth, nisab }) {
         ? <p className="fallback">Zakat is 2.5% of net wealth: one part in forty.</p>
         : <div ref={holder} className="stacks-canvas" />}
       <figcaption>
-        Your wealth as forty equal stacks. The red frame is nisab.{' '}
-        {meets ? 'The green stack is your Zakat: one in forty.' : 'Below the frame, no Zakat is due.'}
+        Your wealth as forty equal stacks. The brass frame is nisab.{' '}
+        {meets ? 'The blue stack is your Zakat: one in forty.' : 'Below the frame, no Zakat is due.'}
       </figcaption>
     </figure>
   );

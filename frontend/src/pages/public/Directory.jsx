@@ -31,7 +31,7 @@ export function Organisations() {
                 <div className="certificate-head"><span className="seal" aria-hidden="true">{initials(o.name)}</span><span className="muted">{o.focusArea}</span><ShieldCheck size={20} aria-label="Reviewed" /></div>
                 <h3>{o.name}</h3>
                 <p>{o.description}</p>
-                <small className="muted">Registration {o.registrationNumber}<br />{o.address}<br /><a href={`mailto:${o.email}`}>{o.email}</a></small>
+                <small className="muted">Registration {o.registrationNumber}<br />{o.checkedAt && <>Number checked by a reviewer on {day(o.checkedAt)}<br /></>}{o.address}<br /><a href={`mailto:${o.email}`}>{o.email}</a></small>
                 <p><strong>{pkr(o.pledged)}</strong> pledged{o.requiredAmount ? ` of ${pkr(o.requiredAmount)} sought` : ''}</p>
                 <Link className="btn" to={`/give?organisation=${o.id}`}>Pledge to them</Link>
               </li>

@@ -129,7 +129,7 @@ function OrganisationForm({ current, reload }) {
       <aside className="side">
         <h2>How listing works</h2>
         <ol className="steps-list">
-          <li><strong>You send your details.</strong> The registration number is checked with the issuing authority.</li>
+          <li><strong>You send your details.</strong> A reviewer checks the registration number and records how before approving.</li>
           <li><strong>A reviewer decides.</strong> You are told in your notifications, with a reason if it is declined.</li>
           <li><strong>You are listed.</strong> Members can then pledge to your organisation.</li>
         </ol>

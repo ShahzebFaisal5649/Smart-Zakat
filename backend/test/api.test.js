@@ -143,8 +143,12 @@ test('organisations, tickets, feedback, updates, prices and roles', async () => 
   await org('PUT', '/organisation', body);
   assert.equal((await client()('GET', '/organisations')).data.organisations.length, 0);
   const id = (await org('GET', '/organisation')).data.organisation.id;
-  await admin('POST', `/organisations/${id}/review`, { status: 'approved' });
-  assert.equal((await client()('GET', '/organisations')).data.organisations[0].name, 'Helping Hands');
+  assert.equal((await admin('POST', `/organisations/${id}/review`, { status: 'approved' })).status, 400, 'approval needs a record of the check');
+  await admin('POST', `/organisations/${id}/review`, { status: 'approved', check: 'Matched the certificate with the registrar.' });
+  const [listed] = (await client()('GET', '/organisations')).data.organisations;
+  assert.equal(listed.name, 'Helping Hands');
+  assert.ok(listed.checkedAt);
+  assert.ok(!JSON.stringify(listed).includes('Matched the certificate'), 'the reviewer note stays private');
 
   const t = (await org('POST', '/tickets', { subject: 'Help', description: 'I need some help please.' })).data;
   await admin('POST', `/tickets/${t.id}/replies`, { message: 'Sure.' });
@@ -173,4 +177,43 @@ test('organisations, tickets, feedback, updates, prices and roles', async () => 
   await admin('PATCH', `/people/${org.id}`, { disabled: true });
   assert.equal((await org('GET', '/analytics')).status, 401);
   assert.equal((await client()('POST', '/assistant', { message: 'What is nisab?' })).data.source, 'guides');
+});
+
+test('the ledger tracks what is paid against a saved year and stays private', async () => {
+  const me = await register('ledger@example.com');
+  const stranger = await register('ledger-other@example.com');
+  await me('POST', '/calculations', { label: 'Ramadan', netWealth: 1000000, nisab: 100000, zakat: 25000, standard: 'silver' });
+  const year = (await me('GET', '/ledger')).data.years[0].id;
+  const payment = { calculationId: year, paidOn: '2026-03-01', amount: 10000, recipient: 'A neighbour', category: 'fuqara' };
+  assert.equal((await stranger('POST', '/ledger', payment)).status, 404);
+  assert.equal((await me('POST', '/ledger', { ...payment, paidOn: '2026-02-30' })).status, 400);
+  assert.equal((await me('POST', '/ledger', { ...payment, paidOn: '2999-01-01' })).status, 400);
+  assert.equal((await me('POST', '/ledger', { ...payment, category: 'anything' })).status, 400);
+  assert.equal((await me('POST', '/ledger', payment)).status, 200);
+  const after = (await me('GET', '/ledger')).data;
+  assert.equal(after.years[0].remaining, 15000);
+  assert.equal((await stranger('GET', '/ledger')).data.payments.length, 0);
+  assert.equal((await stranger('DELETE', `/ledger/${after.payments[0].id}`)).status, 404);
+  assert.equal((await me('DELETE', `/calculations/${year}`)).status, 409);
+  assert.equal((await me('DELETE', `/ledger/${after.payments[0].id}`)).status, 200);
+  assert.equal((await me('DELETE', `/calculations/${year}`)).status, 200);
+});
+
+test('a password reset code works once, only for its account, and ends old sessions', async () => {
+  const boss = client();
+  const signed = await boss('POST', '/signin', { email: 'boss-reset@example.com', password: 'password-123' });
+  if (signed.status !== 200) {
+    await register('boss-reset@example.com');
+    await db.query("update zakat.users set role='admin' where email='boss-reset@example.com'");
+    await boss('POST', '/signin', { email: 'boss-reset@example.com', password: 'password-123' });
+  }
+  const forgetful = await register('forgot@example.com');
+  assert.equal((await forgetful('POST', `/people/${forgetful.id}/reset-code`)).status, 403);
+  const { code } = (await boss('POST', `/people/${forgetful.id}/reset-code`)).data;
+  const visitor = client();
+  assert.equal((await visitor('POST', '/reset', { email: 'boss-reset@example.com', code, password: 'new-password-1' })).status, 400);
+  assert.equal((await visitor('POST', '/reset', { email: 'forgot@example.com', code: 'wrong', password: 'new-password-1' })).status, 400);
+  assert.equal((await visitor('POST', '/reset', { email: 'forgot@example.com', code, password: 'new-password-1' })).status, 200);
+  assert.equal((await visitor('POST', '/reset', { email: 'forgot@example.com', code, password: 'new-password-2' })).status, 400);
+  assert.equal((await forgetful('GET', '/pledges')).status, 401);
 });

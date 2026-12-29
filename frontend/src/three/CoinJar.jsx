@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
-import { GOLD, coinParts, coins, noise, setCoin, shadowFloor, slab, turned, wood, metal, beads } from './props';
+import { GOLD, coinParts, coins, noise, setCoin, shadowFloor, slab, turned, stone, metal, beads } from './props';
 import { pkr } from '../lib/format';
 
 const MOST = 56;
@@ -65,9 +65,9 @@ export default function CoinJar({ amount }) {
     stage.daylight(5);
     scene.add(shadowFloor(30, 0.28));
     const root = new THREE.Group();
-    const stand = slab(3, 0.3, 2.4, wood('#74492a', '#41240f'), 0.1);
+    const stand = slab(3, 0.3, 2.4, stone('#14306b', '#7d93cf'), 0.1);
     stand.position.y = 0.15;
-    const glass = new THREE.MeshPhysicalMaterial({ color: '#eef6f2', transparent: true, opacity: 0.17, roughness: 0.03, metalness: 0, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.2 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: '#eef3fb', transparent: true, opacity: 0.17, roughness: 0.03, metalness: 0, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 2.2 });
     const jar = turned([[0, 0.02], [0.95, 0.03], [1.1, 0.14], [1.14, 0.5], [1.14, 2.1], [1.08, 2.35], [0.86, 2.55], [0.82, 2.72], [0.9, 2.78]], glass, 64);
     jar.position.y = 0.32;
     jar.castShadow = false;

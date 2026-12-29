@@ -1,7 +1,7 @@
 import { fail, v, rateLimit, needAdmin, needStaff } from '../lib.js';
 import { currentNisab, writeSetting } from '../nisab.js';
 import { answer } from '../assistant.js';
-import { isStaff, PLEDGE_STAGES } from '../../shared/rules.js';
+import { isStaff, PLEDGE_STAGES, RECIPIENTS } from '../../shared/rules.js';
 
 const count = async (db, sql, params = []) => Number((await db.query(sql, params))[0].n);
 
@@ -97,7 +97,42 @@ export default [
   }],
 
   ['DELETE', '/calculations/:id', async ({ db, me, params }) => {
-    await db.query('delete from zakat.calculations where id=$1 and user_id=$2', [v.id(params.id, 'Calculation'), me.id]);
+    const id = v.id(params.id, 'Calculation');
+    if (await count(db, 'select count(*) as n from zakat.payments where calculation_id=$1 and user_id=$2', [id, me.id])) fail(409, 'Payments are recorded against this calculation. Remove them in the Zakat ledger first.');
+    await db.query('delete from zakat.calculations where id=$1 and user_id=$2', [id, me.id]);
+    return { ok: true };
+  }],
+
+  // The ledger: what was due in each saved year and what has been paid towards it.
+  ['GET', '/ledger', async ({ db, me }) => {
+    const years = await db.query('select id, label, zakat, created_at as at from zakat.calculations where user_id=$1 and zakat > 0 order by id desc limit 50', [me.id]);
+    const payments = await db.query('select id, calculation_id as "calculationId", paid_on as "paidOn", amount, recipient, category, note from zakat.payments where user_id=$1 order by paid_on desc, id desc limit 1000', [me.id]);
+    return {
+      years: years.map((y) => {
+        const paid = Math.round(payments.filter((p) => p.calculationId === y.id).reduce((t, p) => t + p.amount, 0) * 100) / 100;
+        return { ...y, paid, remaining: Math.max(0, Math.round((y.zakat - paid) * 100) / 100) };
+      }),
+      payments,
+    };
+  }],
+
+  ['POST', '/ledger', async ({ db, me, body }) => {
+    await rateLimit(db, `ledger:${me.id}`, 120, 3600);
+    const year = v.id(body.calculationId, 'Zakat year');
+    if (!await count(db, 'select count(*) as n from zakat.calculations where id=$1 and user_id=$2', [year, me.id])) fail(404, 'Zakat year was not found.');
+    const paidOn = String(body.paidOn || '');
+    const stamp = Date.parse(`${paidOn}T00:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn) || Number.isNaN(stamp) || new Date(stamp).toISOString().slice(0, 10) !== paidOn || paidOn < '2000-01-01' || stamp > Date.now() + 86_400_000) fail(400, 'Enter the day you paid. It cannot be in the future.');
+    await db.query('insert into zakat.payments (user_id, calculation_id, paid_on, amount, recipient, category, note) values ($1,$2,$3,$4,$5,$6,$7)', [
+      me.id, year, paidOn, v.num(body.amount, 'Amount', 1, 1e9), v.str(body.recipient, 'Paid to', { min: 2, max: 120 }),
+      v.oneOf(body.category, Object.keys(RECIPIENTS), 'Recipient group'), v.opt(body.note, 'Note', 300),
+    ]);
+    return { ok: true };
+  }],
+
+  ['DELETE', '/ledger/:id', async ({ db, me, params }) => {
+    const gone = await db.query('delete from zakat.payments where id=$1 and user_id=$2 returning id', [v.id(params.id, 'Payment'), me.id]);
+    if (!gone.length) fail(404, 'Payment was not found.');
     return { ok: true };
   }],
 

@@ -1,5 +1,5 @@
 // Bump when statements are added. Every statement must be safe to run again.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const SCHEMA = [
 `create table if not exists zakat.meta (id int primary key, version int not null)`,
 `create table if not exists zakat.settings (key text primary key, value jsonb not null, updated_at timestamptz not null default now())`,
@@ -71,4 +71,16 @@ export const SCHEMA = [
   id serial primary key, user_id int not null references zakat.users(id) on delete cascade,
   label text not null, net_wealth numeric not null, nisab numeric not null, zakat numeric not null,
   standard text not null, created_at timestamptz not null default now())`,
+// Version 2: Zakat paid against a saved year, one-time password reset codes and the reviewer's registration check.
+`create table if not exists zakat.payments (
+  id serial primary key, user_id int not null references zakat.users(id) on delete cascade,
+  calculation_id int not null references zakat.calculations(id) on delete cascade, paid_on date not null,
+  amount numeric not null check (amount > 0), recipient text not null, category text not null, note text not null default '',
+  created_at timestamptz not null default now())`,
+`create index if not exists payments_user on zakat.payments(user_id)`,
+`create table if not exists zakat.reset_codes (
+  user_id int primary key references zakat.users(id) on delete cascade, code_hash text not null, expires_at timestamptz not null)`,
+`alter table zakat.ngos add column if not exists check_note text not null default ''`,
+`alter table zakat.ngos add column if not exists checked_by int references zakat.users(id) on delete set null`,
+`alter table zakat.ngos add column if not exists checked_at timestamptz`,
 ];
