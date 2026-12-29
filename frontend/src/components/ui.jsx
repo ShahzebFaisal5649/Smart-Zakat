@@ -106,7 +106,8 @@ export function CountUp({ value, format = (n) => Math.round(n).toLocaleString('e
     const length = reducedMotion() ? 0 : 700;
     let frame;
     const step = (now) => {
-      const t = length ? Math.min(1, (now - start) / length) : 1;
+      // A frame can be stamped slightly before the start, so the time is held between 0 and 1.
+      const t = length ? Math.max(0, Math.min(1, (now - start) / length)) : 1;
       from.current = origin + (value - origin) * (1 - (1 - t) ** 3);
       setShown(from.current);
       if (t < 1) frame = requestAnimationFrame(step);
