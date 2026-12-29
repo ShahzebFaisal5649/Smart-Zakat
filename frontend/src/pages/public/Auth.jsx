@@ -4,6 +4,7 @@ import { api } from '../../lib/api';
 import { useSession } from '../../lib/session';
 import { useLoad, useAction } from '../../lib/hooks';
 import { Failed, Field, Loading } from '../../components/ui';
+import { Table } from '../../three/lazy';
 
 function useForm(initial) {
   const [form, setForm] = useState(initial);
@@ -27,7 +28,7 @@ const Frame = ({ title, text, children }) => (
     <div className="auth-side">
       <h1>{title}</h1>
       <p>{text}</p>
-      <div className="coins" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ '--n': i }} />)}</div>
+      <Table />
     </div>
     <div className="panel">{children}</div>
   </div>

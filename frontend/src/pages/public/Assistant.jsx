@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { api } from '../../lib/api';
+import { Link } from 'react-router-dom';
+import { Masthead } from '../../components/ui';
 
 const SUGGESTIONS = ['What is the nisab for Zakat?', 'Is Zakat due on gold jewellery?', 'How is Zakat worked out on business stock?', 'Who can receive Zakat?'];
 
@@ -27,13 +29,17 @@ export default function Assistant() {
   };
 
   return (
-    <div className="container narrow section">
-      <header className="page-head"><div><h1>Ask about Zakat</h1><p>General guidance only. It is not a religious ruling.</p></div></header>
+    <>
+    <Masthead title="Ask about Zakat">General guidance only. It is not a religious ruling.</Masthead>
+    <div className="container section assistant">
+      <aside className="panel">
+        <h2>Common questions</h2>
+        <div className="ask-list">{SUGGESTIONS.map((s) => <button key={s} type="button" disabled={busy} onClick={() => ask(s)}>{s}</button>)}</div>
+        <p className="muted small-text">Prefer to read? <Link to="/learn">Open the guides</Link>, or <Link to="/calculator">work out your own figure</Link>.</p>
+      </aside>
       <div className="panel chat">
         <div className="chat-log" ref={log} aria-live="polite">
-          {messages.length === 0 && (
-            <div className="chips wrap">{SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => ask(s)}>{s}</button>)}</div>
-          )}
+          {messages.length === 0 && <div className="bubble">Assalam o alaikum. Ask about nisab, what counts as zakatable wealth, or who can receive Zakat.</div>}
           {messages.map((m, i) => (
             <div key={i} className={`bubble ${m.me ? 'me' : ''} ${m.source === 'error' ? 'bad' : ''}`}>
               {m.text}
@@ -49,5 +55,6 @@ export default function Assistant() {
         </form>
       </div>
     </div>
+    </>
   );
 }

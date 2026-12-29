@@ -4,7 +4,9 @@ import { Download, Search } from 'lucide-react';
 import { useLoad } from '../../lib/hooks';
 import { pkr, day } from '../../lib/format';
 import { PLEDGE_STAGES } from '../../../../shared/rules';
-import { Failed, Journey, Loading, Reveal, Status } from '../../components/ui';
+import { Failed, Journey, Loading, Reveal, Status, Masthead } from '../../components/ui';
+import { Track, NisabBars, Table } from '../../three/lazy';
+import { tilt } from '../../lib/tilt';
 
 export function PledgeLookup() {
   const { reference } = useParams();
@@ -12,22 +14,26 @@ export function PledgeLookup() {
   const [value, setValue] = useState(reference || '');
   const { data, error } = useLoad(reference ? `/pledges/reference/${encodeURIComponent(reference)}` : null);
   return (
+    <>
+    <Masthead title="Check a pledge">Enter the reference you were given.</Masthead>
     <div className="container narrow section">
-      <header className="page-head"><div><h1>Check a pledge</h1><p>Enter the reference you were given.</p></div></header>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); if (value.trim()) navigate(`/pledge/${encodeURIComponent(value.trim().toUpperCase())}`); }}>
+      <form className="lookup" onSubmit={(e) => { e.preventDefault(); if (value.trim()) navigate(`/pledge/${encodeURIComponent(value.trim().toUpperCase())}`); }}>
         <input aria-label="Pledge reference" placeholder="SZ-0123456789" value={value} onChange={(e) => setValue(e.target.value)} />
         <button className="btn primary"><Search size={16} /> Check</button>
       </form>
       {error && <Failed error={error} />}
       {reference && !data && !error && <Loading />}
+      {!reference && <Table />}
       {data && (
         <div className="panel">
           <div className="row between"><h2>{pkr(data.pledge.amount)}</h2><Status value={data.pledge.status} /></div>
           <p className="muted">{data.pledge.reference}: {data.pledge.organisation?.name || (data.pledge.appeal ? `${data.pledge.appeal.scheme}, ${data.pledge.appeal.district}` : data.pledge.cause)}, pledged {day(data.pledge.createdAt)}</p>
+          <Track status={data.pledge.status} />
           <Journey stages={PLEDGE_STAGES} status={data.pledge.status} events={data.events} />
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -40,23 +46,28 @@ const PROGRAMS = [
   ['Where it is needed most', '1469571486292-0ba58a3f068b', 'The administrator directs it to the most urgent approved need.'],
   ['Clean water', '1538300342682-cf57afb97285', 'Hand pumps, filtration and sanitation in underserved places.'],
   ['Food and household support', '1593113598332-cd288d649433', 'Monthly rations and Ramadan food packages.'],
+  ['Orphan welfare', '1488521787991-ed7bbaae773c', 'School, food and clothing for children who have lost a parent.'],
 ];
 
 export function Programs() {
   return (
+    <>
+    <Masthead title="Causes">Choose what your pledge is for. These are categories, not running programmes with their own staff.</Masthead>
     <div className="container section">
-      <header className="page-head"><div><h1>Causes</h1><p>Choose what your pledge is for. These are categories, not running programmes with their own staff.</p></div></header>
       <ul className="cards">
         {PROGRAMS.map(([title, img, text], i) => (
-          <Reveal as="li" key={title} className="card photo-card" delay={(i % 3) * 80}>
-            <img src={photo(img)} alt="" loading="lazy" />
-            <h3>{title}</h3>
-            <p>{text}</p>
-            <Link to="/give" className="btn">Pledge</Link>
+          <Reveal as="li" key={title} delay={(i % 4) * 70}>
+            <article className="card photo-card tilt3d" {...tilt}>
+              <div className="photo"><img src={photo(img)} alt="" loading="lazy" /></div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <Link to={`/give?cause=${encodeURIComponent(title)}`} className="btn">Pledge</Link>
+            </article>
           </Reveal>
         ))}
       </ul>
     </div>
+    </>
   );
 }
 
@@ -75,10 +86,15 @@ const FAQS = [
 export function Learn() {
   const [term, setTerm] = useState('');
   const shown = FAQS.filter(([q, a]) => `${q} ${a}`.toLowerCase().includes(term.toLowerCase()));
+  const prices = useLoad('/nisab').data;
   return (
-    <div className="container narrow section">
-      <header className="page-head"><div><h1>Guides</h1><p>Short answers about Zakat and about this site.</p></div></header>
-      <div className="panel row between">
+    <>
+    <Masthead title="Guides">Short answers about Zakat and about this site.</Masthead>
+    <div className="container section">
+      <div className="panel"><h2>The two nisab weights, side by side</h2><NisabBars prices={prices} /></div>
+    </div>
+    <div className="container narrow section tight">
+      <div className="panel row between wrap">
         <div><h3>Zakat eligibility guide</h3><p className="muted">Nisab, zakatable assets, the method and who can receive. 2 pages, PDF.</p></div>
         <a className="btn" href="/documents/zakat-eligibility-guide.pdf" download><Download size={16} /> Download</a>
       </div>
@@ -86,14 +102,17 @@ export function Learn() {
       {shown.length === 0 && <p className="muted">Nothing matches. <Link to="/assistant">Ask a question instead</Link>.</p>}
       <div className="faq">{shown.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
     </div>
+    </>
   );
 }
 
 export function About() {
   return (
+    <>
+    <Masthead title="Zakat, worked out and followed through" aside={<Table />}>Smart Zakat brings the calculation, the pledge and the request for help into one place.</Masthead>
     <div className="container section">
-      <header className="page-head"><div><h1>Zakat, worked out and followed through</h1><p>Smart Zakat brings the calculation, the pledge and the request for help into one place.</p></div></header>
       <div className="split">
+        <img className="framed" loading="lazy" alt="Volunteers handing out boxes of supplies" src={photo('1593113598332-cd288d649433')} />
         <dl className="ruled">
           <div><dt>Mission</dt><dd>Make Zakat in Pakistan easier to work out, give and follow.</dd></div>
           <div><dt>Privacy</dt><dd>People asking for help are never named in public. Anonymous donors are hidden even from staff.</dd></div>
@@ -101,16 +120,14 @@ export function About() {
           <div><dt>Scholarship</dt><dd>The site explains common rules. Please ask a qualified scholar about your own case.</dd></div>
           <div><dt>Status</dt><dd>Smart Zakat began as a final year university project. It is not a registered charity or a payment service.</dd></div>
         </dl>
-        <img className="framed" loading="lazy" alt="Volunteers handing out boxes of supplies" src={photo('1593113598332-cd288d649433')} />
       </div>
     </div>
+    </>
   );
 }
 
 export const NotFound = () => (
-  <div className="container narrow section center-text">
-    <h1>Page not found</h1>
-    <p className="muted">The address may be mistyped, or the page has moved.</p>
-    <Link to="/" className="btn primary">Go to the home page</Link>
-  </div>
+  <>
+    <Masthead title="Page not found" aside={<Table />} actions={<Link to="/" className="btn gold">Go to the home page</Link>}>The address may be mistyped, or the page has moved.</Masthead>
+  </>
 );

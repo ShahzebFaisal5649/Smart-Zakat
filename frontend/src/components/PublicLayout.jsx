@@ -40,6 +40,10 @@ export default function PublicLayout() {
       </header>
       <main id="main" key={pathname} className="page-in"><Outlet /></main>
       <footer className="footer">
+        <div className="container footer-call">
+          <h2>Work out what is due, then follow it through.</h2>
+          <div className="page-actions"><Link to="/calculator" className="btn gold large">Open the calculator</Link><Link to="/pledge" className="btn ghost large">Check a pledge</Link></div>
+        </div>
         <div className="container footer-in">
           <div>
             <Link to="/" className="brand"><Mark /> Smart Zakat</Link>

@@ -1,7 +1,8 @@
 // Shared setup for the three.js views: sizing, pause when off screen, reduced motion, drag, cleanup.
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-export function createStage(host, { fov = 32, shadows = false, onResize, onFrame }) {
+export function createStage(host, { fov = 32, shadows = false, studio = false, onResize, onFrame }) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -10,13 +11,26 @@ export function createStage(host, { fov = 32, shadows = false, onResize, onFrame
   }
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.touchAction = 'pan-y';
   host.appendChild(canvas);
 
   const scene = new THREE.Scene();
+  // A studio: a lit room to reflect in the metals, and film-like tone mapping.
+  let room = null;
+  if (studio) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    const maker = new THREE.PMREMGenerator(renderer);
+    const set = new RoomEnvironment();
+    room = maker.fromScene(set, 0.04);
+    scene.environment = room.texture;
+    scene.environmentIntensity = 0.75;
+    set.dispose();
+    maker.dispose();
+  }
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frame = null, visible = true, last = 0;
@@ -64,18 +78,19 @@ export function createStage(host, { fov = 32, shadows = false, onResize, onFrame
 
   return {
     THREE, scene, camera, renderer, request, resize, state,
-    lights(shadowSize = 8) {
-      scene.add(new THREE.HemisphereLight('#fffaf0', '#4b5a4f', 1.7));
-      const sun = new THREE.DirectionalLight('#fff0cf', 2.2);
-      sun.position.set(5, 9, 6);
-      if (shadows) {
-        sun.castShadow = true;
-        sun.shadow.mapSize.set(1024, 1024);
-        const c = sun.shadow.camera;
-        c.left = c.bottom = -shadowSize; c.right = c.top = shadowSize;
-        sun.shadow.bias = -0.0015;
-      }
-      scene.add(sun);
+    // One warm window light with soft shadows, filled by the room.
+    daylight(size = 8, at = [-5, 9, 5]) {
+      const sun = new THREE.DirectionalLight('#fff1d6', 1.9);
+      sun.position.set(...at);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.radius = 5;
+      sun.shadow.bias = -0.0008;
+      sun.shadow.normalBias = 0.02;
+      const c = sun.shadow.camera;
+      c.left = c.bottom = -size; c.right = c.top = size; c.far = 60;
+      scene.add(sun, new THREE.HemisphereLight('#fff8ea', '#3c463f', 0.45));
+      return sun;
     },
     dispose() {
       if (frame !== null) cancelAnimationFrame(frame);
@@ -86,6 +101,7 @@ export function createStage(host, { fov = 32, shadows = false, onResize, onFrame
         for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); }
         o.dispose?.();
       });
+      room?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

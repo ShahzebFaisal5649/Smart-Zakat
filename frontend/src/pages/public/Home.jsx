@@ -4,7 +4,8 @@ import { ArrowRight, Building2, Calculator, HandHeart, MapPinned, MessageCircleQ
 import { useLoad, reducedMotion } from '../../lib/hooks';
 import { pkr, compact } from '../../lib/format';
 import { calculateZakat } from '../../../../shared/zakat';
-import { Stacks, Country, Path } from '../../three/lazy';
+import { Scale, Country, Path } from '../../three/lazy';
+import { tilt } from '../../lib/tilt';
 import { Reveal, CountUp } from '../../components/ui';
 
 // A photograph beside each verse.
@@ -38,17 +39,6 @@ function Verses() {
   );
 }
 
-// Cards lean toward the pointer. Skipped for touch and for people who ask for less motion.
-const tilt = {
-  onPointerMove: (e) => {
-    if (e.pointerType !== 'mouse' || reducedMotion()) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--ry', `${((e.clientX - box.left) / box.width - 0.5) * 12}deg`);
-    e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - box.top) / box.height) * 12}deg`);
-  },
-  onPointerLeave: (e) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry'); },
-};
-
 const SERVICES = [
   ['Zakat calculator', '/calculator', 'Gold or silver nisab, metals by weight, cash, trade stock, investments, money owed to you and deductions.', Calculator],
   ['Pledges you can follow', '/give', 'Record what you intend to give, then see when it is received, allocated and distributed.', Route],
@@ -73,21 +63,21 @@ export default function Home() {
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <h1>Know what you owe.<br />See where it goes.</h1>
+            <h1>Know what you owe.<br /><span>See where it goes.</span></h1>
             <p className="lede">Work out your Zakat, pledge it to a cause or a family, and follow the pledge until it is distributed.</p>
             <div className="row">
-              <Link to="/calculator" className="btn primary large">Calculate my Zakat <ArrowRight size={17} /></Link>
-              <Link to="/app/requests/new" className="btn large">Apply for assistance</Link>
+              <Link to="/calculator" className="btn gold large">Calculate my Zakat <ArrowRight size={17} /></Link>
+              <Link to="/app/requests/new" className="btn ghost large">Apply for assistance</Link>
             </div>
           </div>
           <div className="hero-tool">
             <label htmlFor="try-wealth">Move to try an amount of net wealth <output htmlFor="try-wealth">{pkr(wealth)}</output></label>
             <input id="try-wealth" type="range" min="0" max="3000000" step="10000" value={wealth} onChange={(e) => setWealth(Number(e.target.value))} />
-            <Stacks wealth={wealth} nisab={threshold} />
-            <dl>
-              <div><dt>{nisab?.estimated ? 'Silver nisab (estimate)' : 'Silver nisab'}</dt><dd>{nisab ? pkr(threshold) : 'Not available'}</dd></div>
-              <div><dt>Zakat due (2.5%)</dt><dd className="accent"><CountUp value={zakat} format={pkr} /></dd></div>
-            </dl>
+            <Scale wealth={wealth} nisab={threshold} compact />
+            <div className="due-line">
+              <span>Zakat due at 2.5%{nisab?.estimated ? ', on estimated silver prices' : ''}</span>
+              <strong><CountUp value={zakat} format={pkr} /></strong>
+            </div>
           </div>
         </div>
       </section>

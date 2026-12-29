@@ -42,6 +42,39 @@ export const Field = ({ label, hint, children }) => {
   );
 };
 
+// The dark band that opens every public page.
+export const Masthead = ({ title, children, actions, aside, className = '' }) => (
+  <header className={`masthead ${className}`}>
+    <div className={`container masthead-in ${aside ? 'has-aside' : ''}`}>
+      <div className="masthead-copy">
+        <h1>{title}</h1>
+        {children && <p>{children}</p>}
+        {actions && <div className="page-actions">{actions}</div>}
+      </div>
+      {aside && <div className="masthead-aside">{aside}</div>}
+    </div>
+  </header>
+);
+
+export const Stats = ({ items }) => (
+  <dl className="stats">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+);
+
+// Four beads showing how far a pledge has travelled.
+export const Beads = ({ stages, status }) => {
+  const at = stages.findIndex((s) => s.key === status);
+  return <span className="beads" aria-hidden="true">{stages.map((s, i) => <i key={s.key} className={i <= at ? 'on' : ''} />)}</span>;
+};
+
+// Filter buttons that also say how many there are of each.
+export const Filters = ({ options, value, onChange, count, label }) => (
+  <div className="filters" role="group" aria-label={label}>
+    {[['', 'All'], ...options].map(([key, text]) => (
+      <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}>{text}<b>{count(key)}</b></button>
+    ))}
+  </div>
+);
+
 export const PageHead = ({ title, children, actions, back }) => (
   <header className="page-head">
     <div>

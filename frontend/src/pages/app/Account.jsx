@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
-import { Star, Trash2 } from 'lucide-react';
+import { Star, Trash2, Bell, FileText, HandCoins, LifeBuoy } from 'lucide-react';
+import { Columns } from '../../three/lazy';
 import { api } from '../../lib/api';
 import { useLoad, useAction } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
-import { pkr, day, when } from '../../lib/format';
+import { pkr, day, when, initials } from '../../lib/format';
 import { FOCUS_AREAS, ROLES, isStaff } from '../../../../shared/rules';
 import { Confirm, Empty, Failed, Field, Loading, PageHead, Status } from '../../components/ui';
 
@@ -17,6 +18,12 @@ export function Calculations() {
       {error && <Failed error={error} retry={reload} />}
       {!data && !error && <Loading />}
       {data?.calculations.length === 0 && <Empty title="Nothing saved yet">Use “Save to my account” on the calculator.</Empty>}
+      {data?.calculations.length > 0 && (
+        <section className="panel">
+          <h2>Zakat due, oldest to newest</h2>
+          <Columns label="Zakat due in each saved calculation, as stacks of coins" groups={data.calculations.slice(0, 6).reverse().map((c) => ({ label: c.label, values: [c.zakat] }))} names={['Zakat due']} />
+        </section>
+      )}
       <ul className="list rows">
         {data?.calculations.map((c) => (
           <li key={c.id}><div>
@@ -45,6 +52,7 @@ export function Notifications() {
         {data?.notifications.map((n) => (
           <li key={n.id} className={n.read ? '' : 'unread'}>
             <button type="button" onClick={async () => { await read(n.id); if (n.link) navigate(n.link); }}>
+              <span className="avatar" aria-hidden="true">{n.link?.includes('pledges') ? <HandCoins size={17} /> : n.link?.includes('requests') ? <FileText size={17} /> : n.link?.includes('support') ? <LifeBuoy size={17} /> : <Bell size={17} />}</span>
               <span><strong>{n.title}</strong><small>{n.body}</small></span><span className="meta"><small>{when(n.at)}</small></span>
             </button>
           </li>
@@ -102,7 +110,8 @@ function OrganisationForm({ current, reload }) {
     <>
       <PageHead title="My organisation">Send your registration details. After a reviewer approves them you appear in the public directory.</PageHead>
       {current && <div className="row"><Status value={current.status} />{current.comment && <p className="comment">{current.comment}</p>}</div>}
-      <form className="panel form-wide" onSubmit={async (e) => { e.preventDefault(); if (await action.run(() => api('/organisation', { method: 'PUT', body: form }), 'Sent for review')) reload(); }}>
+      <div className="split-form">
+      <form className="panel" onSubmit={async (e) => { e.preventDefault(); if (await action.run(() => api('/organisation', { method: 'PUT', body: form }), 'Sent for review')) reload(); }}>
         <div className="two">
           <Field label="Organisation name">{(id) => <input id={id} required minLength="3" maxLength="120" {...bind('name')} />}</Field>
           <Field label="Registration number">{(id) => <input id={id} required minLength="3" maxLength="40" {...bind('registrationNumber')} />}</Field>
@@ -117,6 +126,16 @@ function OrganisationForm({ current, reload }) {
         <button className="btn primary" disabled={action.busy}>{current ? 'Save and send for review again' : 'Send for review'}</button>
         {current?.status === 'approved' && <p className="muted small-text">Saving changes takes the listing down until it is approved again.</p>}
       </form>
+      <aside className="side">
+        <h2>How listing works</h2>
+        <ol className="steps-list">
+          <li><strong>You send your details.</strong> The registration number is checked with the issuing authority.</li>
+          <li><strong>A reviewer decides.</strong> You are told in your notifications, with a reason if it is declined.</li>
+          <li><strong>You are listed.</strong> Members can then pledge to your organisation.</li>
+        </ol>
+        {current?.status === 'approved' && <p><Link to="/organisations">See the public directory</Link></p>}
+      </aside>
+      </div>
     </>
   );
 }
@@ -147,6 +166,7 @@ export function Feedback() {
       <ul className="list rows">
         {data?.stories.map((s) => (
           <li key={s.id}><div>
+            <span className="avatar" aria-hidden="true">{initials(s.name)}</span>
             <span><strong>{s.message}</strong><small>{s.name}, rated {s.rating} out of 5, {day(s.createdAt)}</small></span>
             <Status value={s.approved ? 'approved' : 'pending'} label={s.approved ? 'Published' : 'Not published'} />
             <span className="row">

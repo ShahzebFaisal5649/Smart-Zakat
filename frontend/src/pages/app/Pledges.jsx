@@ -4,10 +4,11 @@ import { Download, Printer } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useLoad, useAction } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
-import { pkr, day } from '../../lib/format';
+import { pkr, day, initials } from '../../lib/format';
+import { Track } from '../../three/lazy';
 import { downloadCsv } from '../../lib/csv';
 import { PLEDGE_LABEL, PLEDGE_STAGES, isStaff, nextPledgeStage } from '../../../../shared/rules';
-import { Confirm, Empty, Failed, Journey, Loading, PageHead, Status } from '../../components/ui';
+import { Beads, Confirm, Empty, Failed, Filters, Journey, Loading, PageHead, Status } from '../../components/ui';
 
 const target = (p) => p.organisation?.name || (p.appeal ? `${p.appeal.scheme}, ${p.appeal.district}` : p.cause);
 
@@ -29,19 +30,18 @@ export function Pledges() {
       {data && data.pledges.length === 0 && <Empty title="No pledges yet" action={<Link to="/give" className="btn primary">Make a pledge</Link>}>A pledge records what you intend to give.</Empty>}
       {data?.pledges.length > 0 && (
         <>
+          <Filters label="Status" value={status} onChange={setStatus} options={Object.entries(PLEDGE_LABEL)} count={(k) => data.pledges.filter((p) => !k || p.status === k).length} />
           <div className="toolbar">
-            <input type="search" aria-label="Search pledges" placeholder="Search" value={term} onChange={(e) => setTerm(e.target.value)} />
-            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">Every status</option>
-              {Object.entries(PLEDGE_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
+            <input type="search" aria-label="Search pledges" placeholder="Search by reference, purpose or donor" value={term} onChange={(e) => setTerm(e.target.value)} />
           </div>
           {rows.length === 0 ? <p className="muted">No pledge matches.</p> : (
             <ul className="list rows">
               {rows.map((p) => (
                 <li key={p.id}><Link to={`/app/pledges/${p.id}`}>
+                  <span className="avatar" aria-hidden="true">{initials(staff ? p.donor : target(p))}</span>
                   <span><strong>{pkr(p.amount)}</strong><small>{target(p)}</small></span>
                   <span className="meta"><small>{p.reference}</small><small>{staff ? `${p.donor}, ` : ''}{day(p.createdAt)}</small></span>
+                  <Beads stages={PLEDGE_STAGES} status={p.status} />
                   <Status value={p.status} />
                 </Link></li>
               ))}
@@ -69,6 +69,7 @@ export function PledgeDetail() {
       <PageHead title={pkr(p.amount)} back={['/app/pledges', 'Pledges']} actions={<button type="button" className="btn no-print" onClick={() => window.print()}><Printer size={16} /> Print record</button>}>
         For {target(p)}
       </PageHead>
+      <section className="panel no-print"><Track status={p.status} /></section>
       <div className="grid-2">
         <section className="panel">
           <div className="row between"><h2>Progress</h2><Status value={p.status} /></div>

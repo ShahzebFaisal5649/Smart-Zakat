@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import { useLoad } from '../../lib/hooks';
 import { pkr, day } from '../../lib/format';
 import { Country } from '../../three/lazy';
-import { Empty, Failed, Loading } from '../../components/ui';
+import { Empty, Failed, Loading, Masthead, Reveal, Stats } from '../../components/ui';
 
 function FlatMap({ appeals }) {
   const host = useRef(null);
@@ -30,8 +30,16 @@ export default function Appeals() {
   const all = data?.appeals;
   const shown = all && (scheme ? all.filter((a) => a.scheme === scheme) : all);
   return (
+    <>
+    <Masthead title="Appeals"
+      aside={all?.length > 0 && <Stats items={[
+        ['Approved requests', all.length],
+        ['Asked for', pkr(all.reduce((t, a) => t + a.amount, 0))],
+        ['Pledged so far', pkr(all.reduce((t, a) => t + a.pledged, 0))],
+      ]} />}>
+      Requests a reviewer has approved. Names, addresses and documents are never shown.
+    </Masthead>
     <div className="container section">
-      <header className="page-head"><div><h1>Appeals</h1><p>Requests a reviewer has approved. Names, addresses and documents are never shown.</p></div></header>
       {error && <Failed error={error} retry={reload} />}
       {!all && !error && <Loading />}
       {all && (
@@ -55,19 +63,20 @@ export default function Appeals() {
             </Empty>
           ) : (
             <ul className="cards">
-              {shown.map((a) => (
-                <li key={a.id} className="card">
+              {shown.map((a, i) => (
+                <Reveal as="li" key={a.id} className="card appeal-card" delay={(i % 3) * 80}>
                   <span className="muted">{a.district}, approved {day(a.approvedAt)}</span>
                   <h3>{a.scheme}</h3>
                   <div className="meter"><i style={{ width: `${Math.min(100, (a.pledged / a.amount) * 100 || 0)}%` }} /></div>
                   <p><strong>{pkr(a.pledged)}</strong> pledged of {pkr(a.amount)}</p>
                   <Link className="btn" to={`/give?appeal=${a.id}`}>Pledge to this request</Link>
-                </li>
+                </Reveal>
               ))}
             </ul>
           )}
         </>
       )}
     </div>
+    </>
   );
 }

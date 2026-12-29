@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { api, prepareUpload } from '../../lib/api';
 import { useLoad, useAction } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
-import { pkr, day, monthName, compact } from '../../lib/format';
+import { pkr, day, monthName, initials } from '../../lib/format';
+import { Columns, NisabBars } from '../../three/lazy';
 import { APPLICATION_STATUS, LIMITS, ROLES } from '../../../../shared/rules';
 import { Bars, Confirm, Empty, Failed, Field, Loading, PageHead, Status } from '../../components/ui';
 
@@ -19,7 +20,7 @@ export function OrganisationReview() {
       {data?.organisations.length === 0 && <Empty title="No organisations have applied" />}
       {data?.organisations.map((o) => (
         <section key={o.id} className="panel">
-          <div className="row between"><h2>{o.name}</h2><Status value={o.status} /></div>
+          <div className="row between wrap"><h2 className="with-seal"><span className="seal" aria-hidden="true">{initials(o.name)}</span>{o.name}</h2><Status value={o.status} /></div>
           <p className="muted">{o.focusArea}. Registration {o.registrationNumber}. {o.address}. {o.email}, {o.phone}. Sought: {pkr(o.requiredAmount)}. Sent {day(o.createdAt)}.</p>
           <p className="pre">{o.description}</p>
           <div className="row wrap">
@@ -65,6 +66,7 @@ export function UpdatesAdmin() {
       <ul className="list rows">
         {data?.updates.map((u) => (
           <li key={u.id}><div>
+            <span className="avatar" aria-hidden="true">{initials(u.title)}</span>
             <span><strong>{u.title}</strong><small>{day(u.createdAt)}{u.district ? `, ${u.district}` : ''}</small></span>
             <Confirm label="Delete" question="Delete?" className="btn small" onYes={async () => { await action.run(() => api(`/updates/${u.id}`, { method: 'DELETE' }), 'Deleted'); reload(); }} />
           </div></li>
@@ -92,6 +94,7 @@ export function People() {
           <ul className="list rows">
             {rows.map((p) => (
               <li key={p.id}><div>
+                <span className="avatar" aria-hidden="true">{initials(p.name)}</span>
                 <span><strong>{p.name}{p.disabled ? ' (disabled)' : ''}</strong><small>{p.email}</small></span>
                 <span className="meta"><small>{p.pledges} pledges, {p.applications} requests</small><small>Joined {day(p.createdAt || p.created_at)}</small></span>
                 {p.id === user.id ? <span className="muted">You</span> : (
@@ -115,26 +118,15 @@ export function Analytics() {
   const { data, error, reload } = useLoad('/analytics');
   if (error) return <><PageHead title="Analytics" /><Failed error={error} retry={reload} /></>;
   if (!data) return <Loading rows={6} />;
-  const max = Math.max(1, ...data.monthly.map((m) => m.pledged));
   return (
     <>
       <PageHead title="Analytics">Counted from the records in the database. Cancelled pledges are left out.</PageHead>
       <section className="panel">
         <h2>Pledged and received, last six months</h2>
         {data.monthly.every((m) => !m.pledged) ? <p className="muted">No pledges in this period.</p> : (
-          <div className="columns">
-            {data.monthly.map((m, i) => (
-              <div key={m.month}>
-                <div className="pair">
-                  <i style={{ height: `${(m.pledged / max) * 100}%`, animationDelay: `${i * 70}ms` }} title={`Pledged ${pkr(m.pledged)}`} />
-                  <i className="alt" style={{ height: `${(m.received / max) * 100}%`, animationDelay: `${i * 70 + 40}ms` }} title={`Received ${pkr(m.received)}`} />
-                </div>
-                <strong>{compact(m.pledged)}</strong><span>{monthName(m.month)}</span>
-              </div>
-            ))}
-          </div>
+          <Columns label="Money pledged and received in each of the last six months, as stacks of coins" names={['Pledged', 'Received']}
+            groups={data.monthly.map((m) => ({ label: monthName(m.month), values: [Number(m.pledged), Number(m.received)] }))} />
         )}
-        <p className="legend"><b /> Pledged <b className="alt" /> Received</p>
       </section>
       <div className="grid-2">
         <section className="panel"><h2>By cause</h2><Bars items={named(data.causes)} format={pkr} /></section>
@@ -159,6 +151,10 @@ export function Prices() {
       {!data && !error && <Loading />}
       {data && (
         <div className="grid-2">
+          <section className="panel span-all">
+            <h2>Nisab at these prices</h2>
+            <NisabBars prices={data} />
+          </section>
           <section className="panel">
             <h2>In use now</h2>
             <dl className="facts">

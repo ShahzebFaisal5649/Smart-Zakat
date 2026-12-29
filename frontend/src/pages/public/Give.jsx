@@ -6,7 +6,8 @@ import { useSession, useToast } from '../../lib/session';
 import { useLoad, useAction } from '../../lib/hooks';
 import { pkr } from '../../lib/format';
 import { CAUSES, LIMITS } from '../../../../shared/rules';
-import { Field } from '../../components/ui';
+import { Field, Masthead } from '../../components/ui';
+import { Jar } from '../../three/lazy';
 
 const QUICK = [1000, 5000, 10000, 25000];
 
@@ -17,7 +18,8 @@ export default function Give() {
   const [query] = useSearchParams();
   const appeals = useLoad('/appeals').data?.appeals || [];
   const organisations = useLoad('/organisations').data?.organisations || [];
-  const first = query.get('appeal') ? `appeal:${query.get('appeal')}` : query.get('organisation') ? `org:${query.get('organisation')}` : `cause:${CAUSES[0]}`;
+  const cause = CAUSES.includes(query.get('cause')) ? query.get('cause') : CAUSES[0];
+  const first = query.get('appeal') ? `appeal:${query.get('appeal')}` : query.get('organisation') ? `org:${query.get('organisation')}` : `cause:${cause}`;
   const [target, setTarget] = useState(first);
   const [form, setForm] = useState({ amount: state?.amount ? String(state.amount) : '', name: '', contact: '', note: '', anonymous: false });
   const [done, setDone] = useState(null);
@@ -43,6 +45,7 @@ export default function Give() {
     return (
       <div className="container narrow section">
         <div className="panel done-panel">
+          <Jar amount={done.amount} />
           <span className="tick"><Check size={30} /></span>
           <h1>Your pledge is recorded</h1>
           <p>You pledged <strong>{pkr(done.amount)}</strong>. No money has been taken. Arrange payment with the administrator and quote this reference; the pledge moves to “Received” only after they confirm it.</p>
@@ -58,8 +61,9 @@ export default function Give() {
   }
 
   return (
+    <>
+    <Masthead title="Pledge your Zakat">A pledge records what you intend to give. Online payment is not enabled, so nothing is charged here.</Masthead>
     <div className="container section">
-      <header className="page-head"><div><h1>Pledge your Zakat</h1><p>A pledge records what you intend to give. Online payment is not enabled, so nothing is charged here.</p></div></header>
       <div className="split-form">
         <form className="panel" onSubmit={submit}>
           <Field label="Give to">{(id) => (
@@ -85,6 +89,7 @@ export default function Give() {
           <button className="btn primary block large" disabled={action.busy}>{action.busy ? 'Recording...' : 'Record my pledge'}</button>
         </form>
         <aside className="side">
+          <div className="panel jar-panel"><Jar amount={form.amount} /></div>
           <h2>What happens next</h2>
           <ol className="steps-list">
             <li><strong>You get a reference.</strong> Quote it when you hand over or transfer the money.</li>
@@ -96,5 +101,6 @@ export default function Give() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

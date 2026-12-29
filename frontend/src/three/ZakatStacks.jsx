@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage } from './stage';
+import { coinParts, metal, slab, wood, shadowFloor } from './props';
 
 const STACKS = 40;
 const COIN = 0.11;
@@ -19,7 +20,7 @@ export default function ZakatStacks({ wealth, nisab }) {
     let shown = { height: 0, lift: 0, nisab: 0 };
     let built = null;
     const stage = createStage(holder.current, {
-      fov: 30, shadows: true,
+      fov: 30, shadows: true, studio: true,
       onResize: (camera) => {
         const d = Math.max(13, 17.5 / camera.aspect);
         camera.position.set(0, d * 0.5, d * 0.86);
@@ -63,28 +64,26 @@ export default function ZakatStacks({ wealth, nisab }) {
     });
     if (!stage) { queueMicrotask(() => setFailed(true)); return undefined; }
     const { THREE, scene } = stage;
-    stage.lights(6);
+    stage.daylight(6);
+    scene.add(shadowFloor(40, 0.22));
+    scene.children.at(-1).position.y = -0.34;
     const table = new THREE.Group();
     scene.add(table);
-    const coins = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.34, 0.34, COIN - 0.02, 32),
-      new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.3, roughness: 0.4, emissive: '#2a1c03' }),
-      STACKS * Math.ceil(MAX_HEIGHT / COIN + 2),
-    );
+    const parts = coinParts('#ffffff', 0.34, COIN - 0.012);
+    const coins = new THREE.InstancedMesh(parts.geometry, parts.materials, STACKS * Math.ceil(MAX_HEIGHT / COIN + 2));
     coins.castShadow = coins.receiveShadow = true;
     coins.frustumCulled = false;
-    const base = new THREE.Mesh(new THREE.BoxGeometry(7.3, 0.22, 4.8), new THREE.MeshStandardMaterial({ color: '#244a39', roughness: 0.85 }));
-    base.position.y = -0.11;
-    base.receiveShadow = true;
+    const base = slab(7.3, 0.28, 4.8, wood('#2f5341', '#173023'), 0.1);
+    base.position.y = -0.14;
     const frame = new THREE.Group();
-    const rail = new THREE.MeshBasicMaterial({ color: '#b3361f' });
+    const rail = metal('#c4553a', { roughness: 0.4 });
     for (const [w, d, x, z] of [[7.3, 0.05, 0, 2.4], [7.3, 0.05, 0, -2.4], [0.05, 4.85, 3.65, 0], [0.05, 4.85, -3.65, 0]]) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), rail);
       bar.position.set(x, 0, z);
       frame.add(bar);
     }
     table.add(coins, base, frame);
-    built = { coins, frame, table, matrix: new THREE.Matrix4(), gold: new THREE.Color('#e7b64a'), rim: new THREE.Color('#cd9c34'), share: new THREE.Color('#2b9566') };
+    built = { coins, frame, table, matrix: new THREE.Matrix4(), gold: new THREE.Color('#e2b35a'), rim: new THREE.Color('#d0a14c'), share: new THREE.Color('#3fae7c') };
     update.current = (next) => { values = next; stage.request(); };
     stage.resize();
     return () => { update.current = null; stage.dispose(); };

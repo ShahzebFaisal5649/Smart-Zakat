@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: { '/api': process.env.VITE_PROXY_TARGET || 'http://localhost:4141' },
   },
   build: {
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 750,
     rollupOptions: { output: { manualChunks: (id) => (id.includes('node_modules/three') ? 'three' : undefined) } },
   },
 })

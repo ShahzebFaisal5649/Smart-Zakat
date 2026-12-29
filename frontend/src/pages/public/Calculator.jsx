@@ -7,8 +7,8 @@ import { useSession } from '../../lib/session';
 import { pkr, day } from '../../lib/format';
 import { GOLD_NISAB_GRAMS, GRAMS_PER_TOLA, SILVER_NISAB_GRAMS, calculateZakat, metalValue, nisabThreshold } from '../../../../shared/zakat';
 import { hawlDueDate, reminderIcs } from '../../lib/hawl';
-import { Stacks } from '../../three/lazy';
-import { Failed, Loading, CountUp } from '../../components/ui';
+import { Scale, Stacks } from '../../three/lazy';
+import { Failed, Loading, CountUp, Masthead } from '../../components/ui';
 
 const MONEY = [['cash', 'Cash in hand'], ['bank', 'Bank and wallet balances'], ['inventory', 'Business stock for sale'], ['investments', 'Shares and funds (zakatable value)'], ['receivables', 'Money owed to you that you expect back'], ['other', 'Other zakatable wealth']];
 const OWED = [['debts', 'Debts and instalments due now'], ['expenses', 'Unpaid bills, rent and wages']];
@@ -60,16 +60,25 @@ export default function Calculator() {
   const SOURCE = { live: 'Live market prices', admin: `Prices set by the administrator on ${prices ? day(prices.updatedAt) : ''}`, estimate: 'Estimated prices, so check today’s price before paying' };
 
   return (
+    <>
+    <Masthead title="Zakat calculator"
+      actions={<button type="button" className="btn ghost no-print" onClick={() => window.print()}><Printer size={16} /> Print</button>}
+      aside={prices && (
+        <div className="board">
+          <div><span>Gold per gram</span><strong>{pkr(prices.goldPricePerGram)}</strong></div>
+          <div><span>Silver per gram</span><strong>{pkr(prices.silverPricePerGram)}</strong></div>
+          <p><Info size={14} /> {SOURCE[prices.source]}</p>
+        </div>
+      )}>
+      Enter what you own and what you owe. The scale moves as you type.
+    </Masthead>
     <div className="container section">
-      <header className="page-head"><div><h1>Zakat calculator</h1><p>Enter what you own and what you owe. The result updates as you type.</p></div>
-        <div className="page-actions"><button type="button" className="btn quiet no-print" onClick={() => window.print()}><Printer size={16} /> Print</button></div></header>
       {error && <Failed error={error} retry={reload} />}
       {!prices && !error && <Loading />}
       {prices && (
         <>
-          <p className={`note ${prices.estimated ? 'warn' : ''}`}><Info size={16} /> {SOURCE[prices.source]}: gold {pkr(prices.goldPricePerGram)}/g, silver {pkr(prices.silverPricePerGram)}/g.</p>
           <div className="calc">
-            <div className="panel">
+            <div className="sheets">
               <fieldset>
                 <legend>Nisab standard</legend>
                 <div className="segmented">
@@ -88,7 +97,20 @@ export default function Calculator() {
               <p className="muted small-text">Personal-use items and your home are not included. Scholars differ on jewellery in regular use and on long-term debts. Crops and livestock follow separate rules and are not calculated here.</p>
             </div>
             <aside className="summary" aria-live="polite">
-              <Stacks wealth={r.netWealth} nisab={r.nisab} />
+              <Scale wealth={r.netWealth} nisab={r.nisab} standard={standard} compact />
+              <div className="result">
+                <span>Zakat due</span>
+                <output className={r.zakat ? 'due' : ''}><CountUp value={r.zakat} format={pkr} /></output>
+                <p>{status}</p>
+              </div>
+              <div className="meter" role="img" aria-label={`Net wealth is ${Math.round(r.progress * 100)}% of nisab`}><i style={{ width: `${r.progress * 100}%` }} /></div>
+              <button type="button" className="btn primary block large no-print" disabled={r.zakat < 100} onClick={() => navigate('/give', { state: { amount: r.zakat } })}>Pledge this amount <ArrowRight size={16} /></button>
+              {user ? (
+                <button type="button" className="btn block no-print" disabled={!r.totalAssets || save.busy}
+                  onClick={() => save.run(() => api('/calculations', { method: 'POST', body: { label: `Calculation of ${day(Date.now())}`, netWealth: r.netWealth, nisab: r.nisab, zakat: r.zakat, standard } }), 'Calculation saved to your account')}>
+                  <Save size={16} /> Save to my account
+                </button>
+              ) : <p className="muted small-text no-print"><Link to="/register">Create an account</Link> to keep your calculations year by year.</p>}
               <dl>
                 <div><dt>Gold value</dt><dd>{pkr(assets.gold)}</dd></div>
                 <div><dt>Silver value</dt><dd>{pkr(assets.silver)}</dd></div>
@@ -97,22 +119,21 @@ export default function Calculator() {
                 <div className="strong"><dt>Net wealth</dt><dd>{pkr(r.netWealth)}</dd></div>
                 <div><dt>Nisab ({standard})</dt><dd>{pkr(r.nisab)}</dd></div>
               </dl>
-              <div className="meter" role="img" aria-label={`Net wealth is ${Math.round(r.progress * 100)}% of nisab`}><i style={{ width: `${r.progress * 100}%` }} /></div>
-              <span className="muted">Zakat due</span>
-              <output className={r.zakat ? 'due' : ''}><CountUp value={r.zakat} format={pkr} /></output>
-              <p>{status}</p>
-              <button type="button" className="btn primary block large no-print" disabled={r.zakat < 100} onClick={() => navigate('/give', { state: { amount: r.zakat } })}>Pledge this amount <ArrowRight size={16} /></button>
-              {user ? (
-                <button type="button" className="btn block no-print" disabled={!r.totalAssets || save.busy}
-                  onClick={() => save.run(() => api('/calculations', { method: 'POST', body: { label: `Calculation of ${day(Date.now())}`, netWealth: r.netWealth, nisab: r.nisab, zakat: r.zakat, standard } }), 'Calculation saved to your account')}>
-                  <Save size={16} /> Save to my account
-                </button>
-              ) : <p className="muted small-text no-print"><Link to="/register">Create an account</Link> to keep your calculations year by year.</p>}
             </aside>
           </div>
+          <section className="panel forty">
+            <div>
+              <h2>One part in forty</h2>
+              <p className="muted">Your net wealth laid out as forty equal stacks. When Zakat is due, one of them is set apart: that is the 2.5%.</p>
+              <p className="forty-sum"><span>{pkr(r.netWealth)}</span> ÷ 40 = <strong>{pkr(r.zakat)}</strong></p>
+            </div>
+            <Stacks wealth={r.netWealth} nisab={r.nisab} />
+          </section>
           <Reminder zakat={r.zakat} />
+          <div className="due-bar no-print" aria-hidden="true"><span>Zakat due</span><strong>{pkr(r.zakat)}</strong></div>
         </>
       )}
     </div>
+    </>
   );
 }

@@ -7,6 +7,7 @@ import { api } from '../../lib/api';
 import { Mark } from '../../components/PublicLayout';
 import { Loading } from '../../components/ui';
 import { isStaff, ROLES } from '../../../../shared/rules';
+import { initials } from '../../lib/format';
 
 const links = (user) => {
   const staff = isStaff(user.role);
@@ -111,7 +112,8 @@ export default function Shell() {
           ))}
         </nav>
         <div className="who">
-          <span><strong>{user.name}</strong>{user.role !== 'donor' && <small><ShieldCheck size={12} /> {ROLES[user.role]}</small>}</span>
+          <span className="avatar">{initials(user.name)}</span>
+          <span className="who-name"><strong>{user.name}</strong>{user.role !== 'donor' && <small><ShieldCheck size={12} /> {ROLES[user.role]}</small>}</span>
           <button type="button" className="icon-btn" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={18} /></button>
         </div>
       </aside>
@@ -127,6 +129,12 @@ export default function Shell() {
           <Suspense fallback={<Loading />}><Outlet context={{ reloadNotes: reload }} /></Suspense>
         </main>
       </div>
+      <nav className="tabbar" aria-label="Quick">
+        {[['/app', 'Overview', Home], ['/app/pledges', 'Pledges', HandCoins], ['/app/requests', 'Requests', FileText], ['/app/support', 'Support', LifeBuoy]].map(([to, label, Icon]) => (
+          <NavLink key={to} to={to} end={to === '/app'}><Icon size={19} />{label}</NavLink>
+        ))}
+        <button type="button" onClick={() => setMenuOn(menu ? null : pathname)}><Menu size={19} />More</button>
+      </nav>
       {searching && <Palette user={user} close={() => setSearching(false)} />}
     </div>
   );

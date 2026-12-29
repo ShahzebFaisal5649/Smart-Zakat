@@ -4,10 +4,10 @@ import { FileText, Paperclip, Trash2, Upload, X } from 'lucide-react';
 import { api, prepareUpload } from '../../lib/api';
 import { useLoad, useAction } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
-import { pkr, day, when, size } from '../../lib/format';
+import { pkr, day, when, size, initials } from '../../lib/format';
 import { APPLICATION_STATUS, DOC_KINDS, DOC_MIMES, EDITABLE_APPLICATION, LIMITS, SCHEMES, isStaff } from '../../../../shared/rules';
 import { DISTRICT_COORDS } from '../../../../shared/districts';
-import { Confirm, Empty, Failed, Field, Loading, PageHead, Status } from '../../components/ui';
+import { Confirm, Empty, Failed, Field, Filters, Loading, PageHead, Status } from '../../components/ui';
 
 export function Requests() {
   const { user } = useSession();
@@ -28,17 +28,15 @@ export function Requests() {
       )}
       {data?.applications.length > 0 && (
         <>
+          <Filters label="Status" value={status} onChange={setStatus} options={Object.entries(APPLICATION_STATUS)} count={(k) => data.applications.filter((a) => !k || a.status === k).length} />
           <div className="toolbar">
-            <input type="search" aria-label="Search requests" placeholder="Search" value={term} onChange={(e) => setTerm(e.target.value)} />
-            <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">Every status</option>
-              {Object.entries(APPLICATION_STATUS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
+            <input type="search" aria-label="Search requests" placeholder="Search by reference, type, district or name" value={term} onChange={(e) => setTerm(e.target.value)} />
           </div>
           {rows.length === 0 ? <p className="muted">No request matches.</p> : (
             <ul className="list rows">
               {rows.map((a) => (
                 <li key={a.id}><Link to={`/app/requests/${a.id}`}>
+                  <span className="avatar" aria-hidden="true">{initials(staff ? a.name : a.scheme)}</span>
                   <span><strong>{a.scheme}</strong><small>{staff ? `${a.name}, ` : ''}{a.district}</small></span>
                   <span className="meta"><small>{a.reference}, {a.documents} {Number(a.documents) === 1 ? 'file' : 'files'}</small><small>{pkr(a.amount)}, {day(a.createdAt)}</small></span>
                   <Status value={a.status} />
@@ -179,7 +177,15 @@ export function RequestDetail() {
         {a.reference}, {pkr(a.amount)}, submitted {day(a.createdAt)}
       </PageHead>
       {failed?.length > 0 && <p className="note error" role="alert">Some files were not uploaded. {failed.join(' ')}</p>}
-      <div className="row"><Status value={a.status} />{a.comment && <p className="comment">{a.comment}</p>}</div>
+      <div className="row wrap"><Status value={a.status} />{a.comment && <p className="comment">{a.comment}</p>}</div>
+      {a.status !== 'withdrawn' && (
+        <ol className="progress" aria-label="Where this request is">
+          {['Submitted', 'In review', a.status === 'rejected' ? 'Not approved' : 'Approved'].map((label, i) => {
+            const at = { pending: 0, in_review: 1, needs_info: 1, approved: 2, rejected: 2 }[a.status];
+            return <li key={label} className={`${i <= at ? 'on' : ''} ${i === 2 && a.status === 'rejected' ? 'no' : ''}`}><b>{i + 1}</b>{label}</li>;
+          })}
+        </ol>
+      )}
       <div className="grid-2">
         <div>
           <section className="panel">
