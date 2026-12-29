@@ -24,7 +24,9 @@ export default function DeskTrays({ trays }) {
       const top = i < 3;
       return [top ? (i - 1) * 2.15 : (i - 3.5) * 2.15, top ? -2.6 : 2];
     };
-    const stage = createStage(holder.current, {
+    // Kept here because React clears the ref before a last frame can be cancelled.
+    const host = holder.current;
+    const stage = createStage(host, {
       fov: 28, shadows: true, studio: true,
       onResize: (camera) => {
         wide = camera.aspect > 1.6;
@@ -37,7 +39,7 @@ export default function DeskTrays({ trays }) {
         const { groups, camera, desk, v } = built;
         dealt = reduced ? MOST : Math.min(MOST, dealt + dt * 16);
         desk.scale.set(wide ? 1 : 0.62, 1, wide ? 1 : 2.4);
-        const box = holder.current.getBoundingClientRect();
+        const box = host.getBoundingClientRect();
         camera.updateMatrixWorld();
         groups.forEach((g, i) => {
           const [x, z] = spot(i);

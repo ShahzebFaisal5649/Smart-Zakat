@@ -23,7 +23,9 @@ export default function CoinColumns({ groups, names = [], label }) {
     const per = data[0].values.length;
     const span = data.length * GAP;
     let built = null, rise = 0;
-    const stage = createStage(holder.current, {
+    // Kept here because React clears the ref before a last frame can be cancelled.
+    const host = holder.current;
+    const stage = createStage(host, {
       fov: 26, shadows: true, studio: true,
       onResize: (camera) => {
         const d = Math.max(12, ((span + 1) * 2.25) / camera.aspect);
@@ -46,7 +48,7 @@ export default function CoinColumns({ groups, names = [], label }) {
         root.rotation.y = state.drag * 0.25 + (reduced ? 0 : Math.sin(time * 0.3) * 0.03 + state.pointer.x * 0.05);
         root.updateMatrixWorld();
         camera.updateMatrixWorld();
-        const box = holder.current.getBoundingClientRect();
+        const box = host.getBoundingClientRect();
         [...(tags.current?.children || [])].forEach((el, i) => {
           v.set((i - (data.length - 1) / 2) * GAP, 0, 1).applyMatrix4(root.matrixWorld).project(camera);
           el.style.transform = `translate(-50%, 0) translate(${((v.x + 1) * box.width) / 2}px, ${((1 - v.y) * box.height) / 2}px)`;
