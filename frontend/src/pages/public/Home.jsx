@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Building2, Calculator, HandHeart, MapPinned, MessageCircleQuestion, Route } from 'lucide-react';
 import { useLoad, reducedMotion } from '../../lib/hooks';
 import { pkr, compact } from '../../lib/format';
 import { calculateZakat } from '../../../../shared/zakat';
@@ -38,13 +38,24 @@ function Verses() {
   );
 }
 
+// Cards lean toward the pointer. Skipped for touch and for people who ask for less motion.
+const tilt = {
+  onPointerMove: (e) => {
+    if (e.pointerType !== 'mouse' || reducedMotion()) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--ry', `${((e.clientX - box.left) / box.width - 0.5) * 12}deg`);
+    e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - box.top) / box.height) * 12}deg`);
+  },
+  onPointerLeave: (e) => { e.currentTarget.style.removeProperty('--rx'); e.currentTarget.style.removeProperty('--ry'); },
+};
+
 const SERVICES = [
-  ['Zakat calculator', '/calculator', 'Gold or silver nisab, metals by weight, cash, trade stock, investments, money owed to you and deductions.'],
-  ['Pledges you can follow', '/give', 'Record what you intend to give, then see when it is received, allocated and distributed.'],
-  ['Requests for help', '/app/requests/new', 'Apply with your documents, answer the reviewer’s questions and watch the status.'],
-  ['Organisations', '/organisations', 'Charities submit their registration details and are reviewed before they are listed.'],
-  ['Appeal map', '/appeals', 'Approved requests by district, without names, addresses or contact details.'],
-  ['Questions', '/assistant', 'Plain answers on nisab, zakatable wealth and who may receive Zakat.'],
+  ['Zakat calculator', '/calculator', 'Gold or silver nisab, metals by weight, cash, trade stock, investments, money owed to you and deductions.', Calculator],
+  ['Pledges you can follow', '/give', 'Record what you intend to give, then see when it is received, allocated and distributed.', Route],
+  ['Requests for help', '/app/requests/new', 'Apply with your documents, answer the reviewer’s questions and watch the status.', HandHeart],
+  ['Organisations', '/organisations', 'Charities submit their registration details and are reviewed before they are listed.', Building2],
+  ['Appeal map', '/appeals', 'Approved requests by district, without names, addresses or contact details.', MapPinned],
+  ['Questions', '/assistant', 'Plain answers on nisab, zakatable wealth and who may receive Zakat.', MessageCircleQuestion],
 ];
 
 export default function Home() {
@@ -93,10 +104,12 @@ export default function Home() {
       <Path />
 
       <section className="section band">
-        <div className="container split">
-          <Reveal>
-            <h2>Where help has been asked for</h2>
-            <p>When a reviewer approves a request, its district and amount appear here so donors can pledge to it. Names and documents stay private.</p>
+        <div className="container">
+          <Reveal className="band-head">
+            <div>
+              <h2>Where help has been asked for</h2>
+              <p>When a reviewer approves a request, its district and amount appear here so donors can pledge to it. Names and documents stay private.</p>
+            </div>
             <Link to="/appeals" className="btn light">Open the appeal map</Link>
           </Reveal>
           <Country appeals={appeals?.appeals || []} />
@@ -108,11 +121,18 @@ export default function Home() {
       <section className="section">
         <div className="container split">
           <Reveal><h2>What you can do here</h2><p className="muted">One account for giving, asking for help and registering an organisation.</p></Reveal>
-          <dl className="ruled">
-            {SERVICES.map(([title, to, text], i) => (
-              <Reveal key={title} delay={i * 50}><dt><Link to={to}>{title} <ArrowRight size={16} /></Link></dt><dd>{text}</dd></Reveal>
+          <ul className="services">
+            {SERVICES.map(([title, to, text, Icon], i) => (
+              <Reveal as="li" key={title} delay={i * 60}>
+                <Link to={to} className="tilt" {...tilt}>
+                  <span className="tilt-icon"><Icon size={22} /></span>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                  <em>Open <ArrowRight size={14} /></em>
+                </Link>
+              </Reveal>
             ))}
-          </dl>
+          </ul>
         </div>
       </section>
 

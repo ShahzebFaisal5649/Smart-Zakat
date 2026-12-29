@@ -67,3 +67,7 @@ Passwords are salted scrypt hashes. Sessions are server-side with an HttpOnly co
 ```bash
 npm test && npm run lint && npm run build
 ```
+
+## Map data
+
+The relief map in `frontend/public/map` is built from [Natural Earth](https://www.naturalearthdata.com/) borders and rivers (public domain) and [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) for elevation. Boundaries are indicative.
