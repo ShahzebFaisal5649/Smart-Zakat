@@ -16,7 +16,7 @@ Full documentation (features, architecture, data model, API): [docs/Smart-Zakat-
 | Member | Pledge history and progress, cancel a pledge not yet received, CSV export, apply for help with documents and reply to the reviewer, saved calculations, a Zakat ledger (record what was paid against each saved year, to which of the eight recipient groups, with CSV export and printing), support tickets, feedback, notifications, search (Ctrl K), list an organisation |
 | Organisation | A member account chosen as "Organisation" at sign-up. Sends registration details for review and appears in the public directory once approved, with the date a reviewer checked the registration number |
 | Reviewer | See all pledges and requests, review requests (ask for more, approve, decline, internal notes), organisations (approval requires a record of how the registration number was checked), tickets and feedback, analytics |
-| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, change roles, disable accounts and issue one-time password reset codes |
+| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, choose how long documents are kept, change roles, disable accounts and issue one-time password reset codes |
 
 Reviewers cannot review their own request or organisation. A pledge made anonymously does not show the donor's name, contact or note to anyone else, staff included.
 
@@ -62,7 +62,7 @@ In PowerShell: `$env:ADMIN_SECRET='choose-a-long-private-key'; npm start`. Set `
 
 A member who forgets a password asks an administrator, who creates a code on the People page. The member enters it at `/reset` within an hour.
 
-Open `/setup` once and enter the `ADMIN_SECRET` to create the administrator. With the same key, `/setup` can later set a new password for an administrator who is locked out.
+Open `/setup` once and enter the `ADMIN_SECRET` to create the administrator. With the same key, `/setup` can later set a new password for an administrator who is locked out. Anyone who has the key can do the same, so remove `ADMIN_SECRET` from the server once the administrator exists and add it back only to recover.
 
 ## Configuration
 
@@ -100,7 +100,7 @@ scripts/         Local server
 
 ## Security notes
 
-Passwords are salted scrypt hashes. Sessions are server-side, last 14 days and use an HttpOnly cookie. Writes need a custom request header. Rate limits are stored in Postgres. Documents are stored in the database (2 MB each, 6 per request, 20 MB per person), typed by their content, and readable only by the applicant and staff.
+Passwords are salted scrypt hashes. Sessions are server-side, last 14 days and use an HttpOnly cookie. Writes need a custom request header. Rate limits are stored in Postgres. Documents are stored in the database (2 MB each, 6 per request, 20 MB per person), typed by their content, and readable only by the applicant and staff. An applicant can delete their files before review starts, or after a request is turned down or withdrawn. An administrator can have files deleted 30, 90, 180 or 365 days after a request is closed (off by default, on the Requests page). There is no scheduled job: overdue files are removed the next time requests or documents are opened, and database backups may keep them longer.
 
 ## Calculator rules
 

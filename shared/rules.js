@@ -29,6 +29,11 @@ export const APPLICATION_STATUS = {
   approved: 'Approved', rejected: 'Not approved', withdrawn: 'Withdrawn',
 };
 export const EDITABLE_APPLICATION = ['pending', 'in_review', 'needs_info'];
+export const CLOSED_APPLICATION = ['approved', 'rejected', 'withdrawn'];
+// How long documents are kept after a request is closed. 0 keeps them until someone removes them.
+export const RETENTION_DAYS = [0, 30, 90, 180, 365];
+// The applicant can remove their own files before review starts, and once a request is turned down or withdrawn.
+export const DOCS_REMOVABLE = ['pending', 'needs_info', 'rejected', 'withdrawn'];
 
 export const TICKET_CATEGORIES = ['general', 'donation', 'application', 'technical'];
 export const TICKET_PRIORITIES = ['low', 'medium', 'high', 'urgent'];

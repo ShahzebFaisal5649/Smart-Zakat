@@ -5,9 +5,32 @@ import { api, prepareUpload } from '../../lib/api';
 import { useLoad, useAction } from '../../lib/hooks';
 import { useSession } from '../../lib/session';
 import { pkr, day, when, size, initials } from '../../lib/format';
-import { APPLICATION_STATUS, DOC_KINDS, DOC_MIMES, EDITABLE_APPLICATION, LIMITS, SCHEMES, isStaff } from '../../../../shared/rules';
+import { APPLICATION_STATUS, DOC_KINDS, DOC_MIMES, EDITABLE_APPLICATION, LIMITS, SCHEMES, isStaff, DOCS_REMOVABLE, RETENTION_DAYS } from '../../../../shared/rules';
 import { DISTRICT_COORDS } from '../../../../shared/districts';
 import { Confirm, Empty, Failed, Field, Filters, Loading, PageHead, Status } from '../../components/ui';
+
+const keptFor = (days) => (days ? `Documents are deleted ${days} days after a request is closed.` : 'Documents are kept until they are removed.');
+
+function Retention() {
+  const { data, reload } = useLoad('/retention');
+  const action = useAction();
+  const [choice, setChoice] = useState(null);
+  if (!data) return null;
+  const save = async () => { if (await action.run(() => api('/retention', { method: 'PUT', body: { days: choice } }), 'Retention period saved')) { setChoice(null); reload(); } };
+  return (
+    <section className="panel">
+      <h2>Document retention</h2>
+      <Field label="Delete identity documents and papers" hint="Counted from the day a request is approved, turned down or withdrawn. Deleted files cannot be restored.">{(id) => (
+        <select id={id} value={choice ?? data.days} onChange={(e) => setChoice(Number(e.target.value))}>
+          {RETENTION_DAYS.map((d) => <option key={d} value={d}>{d ? `${d} days after closing` : 'Never, keep them'}</option>)}
+        </select>
+      )}</Field>
+      {choice !== null && choice !== data.days && (choice
+        ? <Confirm label="Save" className="btn primary" question={`Files of requests closed more than ${choice} days ago are deleted now. Continue?`} onYes={save} />
+        : <button type="button" className="btn primary" disabled={action.busy} onClick={save}>Save</button>)}
+    </section>
+  );
+}
 
 export function Requests() {
   const { user } = useSession();
@@ -19,6 +42,7 @@ export function Requests() {
   return (
     <>
       <PageHead title={staff ? 'Requests for help' : 'My requests for help'} actions={<Link to="/app/requests/new" className="btn primary">New request</Link>} />
+      {user.role === 'admin' && <Retention />}
       {error && <Failed error={error} retry={reload} />}
       {!data && !error && <Loading />}
       {data && data.applications.length === 0 && (
@@ -78,6 +102,7 @@ export function NewRequest() {
   const { user } = useSession();
   const navigate = useNavigate();
   const action = useAction();
+  const { data: retention } = useLoad('/retention');
   const [step, setStep] = useState(0);
   const [files, setFiles] = useState([]);
   const [form, setForm] = useState({ name: user.name, email: user.email, phone: user.phone, cnic: '', address: '', district: '', scheme: SCHEMES[0], amount: '', household: '', monthlyIncome: '', description: '' });
@@ -127,6 +152,7 @@ export function NewRequest() {
         )}
         {step === 2 && (
           <>
+            {retention && <p className="muted small-text">Your files are seen only by you and the reviewers. {keptFor(retention.days)}</p>}
             <div className="two">
               <FilePick label="CNIC copy (front and back)" onPick={add('cnic')} />
               <FilePick label="Supporting papers" onPick={add('other')} />
@@ -149,12 +175,13 @@ export function NewRequest() {
   );
 }
 
-const KIND_TEXT = { submitted: 'Submitted', in_review: 'Review started', needs_info: 'More information asked for', approved: 'Approved', rejected: 'Not approved', reply: 'Applicant replied', document: 'Documents', note: 'Internal note', withdrawn: 'Withdrawn' };
+const KIND_TEXT = { removed: 'Documents deleted', submitted: 'Submitted', in_review: 'Review started', needs_info: 'More information asked for', approved: 'Approved', rejected: 'Not approved', reply: 'Applicant replied', document: 'Documents', note: 'Internal note', withdrawn: 'Withdrawn' };
 
 export function RequestDetail() {
   const { id } = useParams();
   const { user } = useSession();
   const { data, error, reload } = useLoad(`/applications/${id}`);
+  const { data: retention } = useLoad('/retention');
   const action = useAction();
   const [kind, setKind] = useState('cnic');
   const [reply, setReply] = useState('');
@@ -197,12 +224,13 @@ export function RequestDetail() {
           </section>
           <section className="panel">
             <h2>Documents</h2>
+            {retention && <p className="muted small-text">{keptFor(retention.days)}</p>}
             {documents.length === 0 && <p className="muted">No documents attached.</p>}
             <ul className="list files">
               {documents.map((d) => (
                 <li key={d.id}><FileText size={16} />
                   <span><a href={`/api/documents/${d.id}`} target="_blank" rel="noreferrer"><strong>{d.filename}</strong></a><small>{DOC_KINDS[d.kind]}, {size(d.size)}, {day(d.at)}</small></span>
-                  {mine && ['pending', 'needs_info'].includes(a.status) && <button type="button" className="icon-btn" aria-label={`Delete ${d.filename}`} onClick={() => run(() => api(`/documents/${d.id}`, { method: 'DELETE' }), 'Document removed')}><Trash2 size={16} /></button>}
+                  {mine && DOCS_REMOVABLE.includes(a.status) && <button type="button" className="icon-btn" aria-label={`Delete ${d.filename}`} onClick={() => run(() => api(`/documents/${d.id}`, { method: 'DELETE' }), 'Document removed')}><Trash2 size={16} /></button>}
                 </li>
               ))}
             </ul>

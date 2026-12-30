@@ -1,5 +1,6 @@
-import { fail, v, rateLimit, notify, staffIds, needStaff, readFile, safeName } from '../lib.js';
-import { SCHEMES, DOC_KINDS, DOC_MIMES, LIMITS, EDITABLE_APPLICATION, APPLICATION_STATUS, isStaff } from '../../shared/rules.js';
+import { fail, v, rateLimit, notify, staffIds, needStaff, needAdmin, readFile, safeName } from '../lib.js';
+import { writeSetting } from '../nisab.js';
+import { SCHEMES, DOC_KINDS, DOC_MIMES, LIMITS, EDITABLE_APPLICATION, APPLICATION_STATUS, isStaff, CLOSED_APPLICATION, RETENTION_DAYS, DOCS_REMOVABLE } from '../../shared/rules.js';
 import { coordsFor } from '../../shared/districts.js';
 
 const shape = (a) => ({
@@ -8,6 +9,25 @@ const shape = (a) => ({
   household: a.household, monthlyIncome: a.monthly_income, status: a.status, comment: a.comment,
   createdAt: a.created_at, updatedAt: a.updated_at, documents: a.documents,
 });
+
+async function retentionDays(db) {
+  const [row] = await db.query("select value from zakat.settings where key = 'documents.retention'");
+  return RETENTION_DAYS.includes(row?.value?.days) ? row.value.days : 0;
+}
+
+// There is no scheduled job, so overdue files are removed before requests or documents are next read.
+async function purge(db) {
+  const days = await retentionDays(db);
+  if (!days) return;
+  await db.query(
+    `with gone as (
+       delete from zakat.documents d using zakat.applications a
+       where a.id = d.application_id and a.status = any($2::text[]) and a.updated_at < now() - make_interval(days => $1)
+       returning d.application_id)
+     insert into zakat.application_events (application_id, kind, text)
+     select application_id, 'removed', count(*) || ' file(s) deleted after the retention period' from gone group by application_id`,
+    [days, CLOSED_APPLICATION]);
+}
 
 const fields = (body) => {
   const cnic = v.str(body.cnic, 'CNIC', { max: 20 });
@@ -42,7 +62,18 @@ export default [
     return { appeals: rows.map((a) => ({ id: a.id, district: a.district, scheme: a.scheme, amount: a.amount, pledged: a.pledged, approvedAt: a.updated_at, ...coordsFor(a.district) })) };
   }, { public: true }],
 
+  ['GET', '/retention', async ({ db }) => ({ days: await retentionDays(db) })],
+
+  ['PUT', '/retention', async ({ db, me, body }) => {
+    needAdmin(me);
+    const days = v.oneOf(body.days, RETENTION_DAYS, 'Retention period');
+    await writeSetting(db, 'documents.retention', { days });
+    await purge(db);
+    return { days };
+  }],
+
   ['GET', '/applications', async ({ db, me, query }) => {
+    await purge(db);
     const all = query.scope === 'all' && isStaff(me.role);
     const rows = await db.query(
       `select a.*, (select count(*) from zakat.documents d where d.application_id = a.id) as documents
@@ -68,6 +99,7 @@ export default [
   }],
 
   ['GET', '/applications/:id', async ({ db, me, params }) => {
+    await purge(db);
     const a = await load(db, me, params.id);
     const staff = isStaff(me.role);
     const documents = await db.query('select id, kind, filename, mime, size, created_at as at from zakat.documents where application_id=$1 order by id', [a.id]);
@@ -77,6 +109,7 @@ export default [
        where e.application_id = $1 ${staff ? '' : 'and not e.internal'} order by e.id`, [a.id, a.user_id]);
     // Applicants see "Reviewer", not the member of staff's name.
     if (!staff) for (const e of history) if (!e.applicant) e.actor = 'Reviewer';
+    for (const e of history) if (e.kind === 'removed') e.actor = 'Automatic';
     return { application: shape(a), documents, history, mine: a.user_id === me.id };
   }],
 
@@ -104,6 +137,7 @@ export default [
 
   // Identity documents are readable only by the applicant and staff.
   ['GET', '/documents/:id', async ({ db, me, params }) => {
+    await purge(db);
     const [d] = await db.query('select * from zakat.documents where id=$1', [v.id(params.id, 'Document')]);
     if (!d || (d.user_id !== me.id && !isStaff(me.role))) fail(404, 'Document was not found.');
     return {
@@ -123,7 +157,7 @@ export default [
       `select d.id, d.application_id, d.user_id, d.kind, a.status from zakat.documents d
        join zakat.applications a on a.id = d.application_id where d.id=$1`, [v.id(params.id, 'Document')]);
     if (!d || d.user_id !== me.id) fail(404, 'Document was not found.');
-    if (!['pending', 'needs_info'].includes(d.status)) fail(409, 'Documents cannot be removed once review has started.');
+    if (!DOCS_REMOVABLE.includes(d.status)) fail(409, 'Documents cannot be removed while a request is being reviewed or after it is approved.');
     await db.query('delete from zakat.documents where id=$1', [d.id]);
     await event(db.query, d.application_id, me, 'document', `Removed ${DOC_KINDS[d.kind]}`);
     return { ok: true };

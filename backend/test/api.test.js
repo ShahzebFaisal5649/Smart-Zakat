@@ -115,6 +115,35 @@ test('requests and documents are private, reviewed by staff, and listed without 
   assert.ok((await a('GET', '/notifications')).data.unread >= 2);
 });
 
+test('documents are deleted only after the retention period an administrator chooses', async () => {
+  const applicant = await register('retain@example.com');
+  const make = async () => {
+    const { data: { id } } = await applicant('POST', '/applications', request);
+    const up = await applicant('POST', `/applications/${id}/documents`, { kind: 'cnic', filename: 'id.pdf', data: PDF });
+    return { id, doc: up.data.id };
+  };
+  const age = (id) => db.query("update zakat.applications set updated_at = now() - interval '40 days' where id=$1", [id]);
+  const closed = await make(), recent = await make(), open = await make();
+  await admin('POST', `/applications/${closed.id}/review`, { status: 'approved' });
+  await admin('POST', `/applications/${recent.id}/review`, { status: 'approved' });
+  await age(closed.id);
+  await age(open.id);
+  assert.equal((await applicant('GET', '/retention')).data.days, 0);
+  assert.equal((await applicant('GET', `/documents/${closed.doc}`)).status, 200);
+  assert.equal((await applicant('PUT', '/retention', { days: 30 })).status, 403);
+  assert.equal((await admin('PUT', '/retention', { days: 7 })).status, 400);
+  assert.equal((await applicant('DELETE', `/documents/${closed.doc}`)).status, 409);
+  assert.equal((await admin('PUT', '/retention', { days: 30 })).status, 200);
+  assert.equal((await applicant('GET', `/documents/${closed.doc}`)).status, 404);
+  assert.equal((await applicant('GET', `/documents/${recent.doc}`)).status, 200);
+  assert.equal((await applicant('GET', `/documents/${open.doc}`)).status, 200);
+  const history = (await applicant('GET', `/applications/${closed.id}`)).data.history;
+  assert.equal(history.at(-1).kind, 'removed');
+  await applicant('POST', `/applications/${open.id}/withdraw`);
+  assert.equal((await applicant('DELETE', `/documents/${open.doc}`)).status, 200);
+  await admin('PUT', '/retention', { days: 0 });
+});
+
 test('pledges: recorded, private, anonymous, and only an admin marks them received', async () => {
   const donor = await register('donor@example.com');
   const stranger = await register('stranger@example.com');
