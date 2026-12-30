@@ -113,7 +113,7 @@ export default [
         'Content-Disposition': `inline; filename="${d.filename}"`,
         'X-Content-Type-Options': 'nosniff',
         // Images never need to run anything. PDFs are left to the browser's viewer, which a CSP can block.
-        ...(d.mime.startsWith('image/') ? { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'" } : {}),
+        ...(d.mime.startsWith('image/') ? { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'" } : {}),
       },
     };
   }],
