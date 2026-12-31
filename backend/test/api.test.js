@@ -128,7 +128,7 @@ test('documents are deleted only after the retention period an administrator cho
   await admin('POST', `/applications/${recent.id}/review`, { status: 'approved' });
   await age(closed.id);
   await age(open.id);
-  assert.equal((await applicant('GET', '/retention')).data.days, 0);
+  assert.equal((await applicant('GET', '/retention')).data.days, 180); // nothing saved yet
   assert.equal((await applicant('GET', `/documents/${closed.doc}`)).status, 200);
   assert.equal((await applicant('PUT', '/retention', { days: 30 })).status, 403);
   assert.equal((await admin('PUT', '/retention', { days: 7 })).status, 400);
@@ -141,6 +141,19 @@ test('documents are deleted only after the retention period an administrator cho
   assert.equal(history.at(-1).kind, 'removed');
   await applicant('POST', `/applications/${open.id}/withdraw`);
   assert.equal((await applicant('DELETE', `/documents/${open.doc}`)).status, 200);
+
+  // With no saved choice, files go 180 days after closing. "Never" keeps them however old.
+  const old = await make();
+  await admin('POST', `/applications/${old.id}/review`, { status: 'approved' });
+  await db.query("delete from zakat.settings where key = 'documents.retention'");
+  await db.query("update zakat.applications set updated_at = now() - interval '170 days' where id=$1", [old.id]);
+  assert.equal((await applicant('GET', `/documents/${old.doc}`)).status, 200);
+  await admin('PUT', '/retention', { days: 0 });
+  await db.query("update zakat.applications set updated_at = now() - interval '900 days' where id=$1", [old.id]);
+  assert.equal((await applicant('GET', `/documents/${old.doc}`)).status, 200);
+  assert.equal((await applicant('GET', '/retention')).data.days, 0);
+  await db.query("delete from zakat.settings where key = 'documents.retention'");
+  assert.equal((await applicant('GET', `/documents/${old.doc}`)).status, 404);
   await admin('PUT', '/retention', { days: 0 });
 });
 

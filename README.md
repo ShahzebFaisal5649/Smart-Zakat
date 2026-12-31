@@ -16,7 +16,7 @@ Full documentation (features, architecture, data model, API): [docs/Smart-Zakat-
 | Member | Pledge history and progress, cancel a pledge not yet received, CSV export, apply for help with documents and reply to the reviewer, saved calculations, a Zakat ledger (record what was paid against each saved year, to which of the eight recipient groups, with CSV export and printing), support tickets, feedback, notifications, search (Ctrl K), list an organisation |
 | Organisation | A member account chosen as "Organisation" at sign-up. Sends registration details for review and appears in the public directory once approved, with the date a reviewer checked the registration number |
 | Reviewer | See all pledges and requests, review requests (ask for more, approve, decline, internal notes), organisations (approval requires a record of how the registration number was checked), tickets and feedback, analytics |
-| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, choose how long documents are kept, change roles, disable accounts and issue one-time password reset codes |
+| Administrator | Everything above, plus mark pledges received, allocated and distributed, post updates, set metal prices, choose how long documents are kept (180 days after a request closes unless changed, or never delete), change roles, disable accounts and issue one-time password reset codes |
 
 Reviewers cannot review their own request or organisation. A pledge made anonymously does not show the donor's name, contact or note to anyone else, staff included.
 

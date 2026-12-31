@@ -1,6 +1,6 @@
 import { fail, v, rateLimit, notify, staffIds, needStaff, needAdmin, readFile, safeName } from '../lib.js';
 import { writeSetting } from '../nisab.js';
-import { SCHEMES, DOC_KINDS, DOC_MIMES, LIMITS, EDITABLE_APPLICATION, APPLICATION_STATUS, isStaff, CLOSED_APPLICATION, RETENTION_DAYS, DOCS_REMOVABLE } from '../../shared/rules.js';
+import { SCHEMES, DOC_KINDS, DOC_MIMES, LIMITS, EDITABLE_APPLICATION, APPLICATION_STATUS, isStaff, CLOSED_APPLICATION, RETENTION_DAYS, DEFAULT_RETENTION_DAYS, DOCS_REMOVABLE } from '../../shared/rules.js';
 import { coordsFor } from '../../shared/districts.js';
 
 const shape = (a) => ({
@@ -12,7 +12,8 @@ const shape = (a) => ({
 
 async function retentionDays(db) {
   const [row] = await db.query("select value from zakat.settings where key = 'documents.retention'");
-  return RETENTION_DAYS.includes(row?.value?.days) ? row.value.days : 0;
+  if (!row) return DEFAULT_RETENTION_DAYS;
+  return RETENTION_DAYS.includes(row.value?.days) ? row.value.days : 0;
 }
 
 // There is no scheduled job, so overdue files are removed before requests or documents are next read.
