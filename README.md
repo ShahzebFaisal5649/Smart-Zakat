@@ -77,7 +77,7 @@ Open `/setup` once and enter the `ADMIN_SECRET` to create the administrator. Wit
 ## Tests and checks
 
 ```bash
-npm test        # 19 tests: API against PGlite, and the Zakat rules
+npm test        # 20 tests: API against PGlite, and the Zakat rules
 npm run lint
 npm run build
 ```
